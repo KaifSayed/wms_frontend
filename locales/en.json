@@ -1,0 +1,36 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "search": "Search",
+    "approve": "Approve",
+    "reject": "Reject",
+    "status": "Status",
+    "outstanding": "Outstanding",
+    "balance": "Balance"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "warehouse": "Warehouse",
+    "products": "Products",
+    "dispatches": "Dispatches",
+    "clients": "Clients",
+    "credit": "Credit",
+    "expenses": "Expenses",
+    "payments": "Payments"
+  },
+  "auth": {
+    "login": "Sign In",
+    "password": "Password",
+    "welcomeBack": "Welcome Back",
+    "loginSubtitle": "Sign in to your WMS account"
+  },
+  "dashboard": {
+    "totalOutstanding": "Total Outstanding",
+    "todayDispatches": "Today's Dispatches",
+    "todayPayments": "Today's Payments",
+    "pendingExpenses": "Pending Expenses",
+    "lowStock": "Low Stock Alert"
+  }
+}

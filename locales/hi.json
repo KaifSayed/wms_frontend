@@ -1,0 +1,36 @@
+{
+  "common": {
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "delete": "हटाएं",
+    "search": "खोजें",
+    "approve": "स्वीकृत करें",
+    "reject": "अस्वीकार करें",
+    "status": "स्थिति",
+    "outstanding": "बकाया",
+    "balance": "शेष"
+  },
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "warehouse": "गोदाम",
+    "products": "उत्पाद",
+    "dispatches": "प्रेषण",
+    "clients": "ग्राहक",
+    "credit": "उधार",
+    "expenses": "खर्चे",
+    "payments": "भुगतान"
+  },
+  "auth": {
+    "login": "लॉग इन करें",
+    "password": "पासवर्ड",
+    "welcomeBack": "वापसी पर स्वागत है",
+    "loginSubtitle": "अपने WMS खाते में लॉग इन करें"
+  },
+  "dashboard": {
+    "totalOutstanding": "कुल बकाया",
+    "todayDispatches": "आज के प्रेषण",
+    "todayPayments": "आज के भुगतान",
+    "pendingExpenses": "लंबित खर्चे",
+    "lowStock": "कम स्टॉक अलर्ट"
+  }
+}
