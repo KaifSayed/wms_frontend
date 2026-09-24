@@ -5,13 +5,51 @@
    WMS Design System — CSS Custom Properties
    ============================================================ */
 :root {
-  /* Brand Colors */
-  --clr-bg-base:       #070b14;
-  --clr-bg-surface:    #0c1220;
-  --clr-bg-elevated:   #111827;
-  --clr-bg-card:       #141f35;
-  --clr-border:        rgba(99, 120, 180, 0.15);
-  --clr-border-hover:  rgba(99, 120, 180, 0.35);
+  /* Brand Colors - Light Theme (Default) */
+  --clr-bg-base:       #f8fafc;
+  --clr-bg-surface:    #ffffff;
+  --clr-bg-elevated:   #f1f5f9;
+  --clr-bg-card:       #ffffff;
+  --clr-border:        #e2e8f0;
+  --clr-border-hover:  #cbd5e1;
+
+  /* Accent — Indigo / Violet */
+  --clr-accent:        #4f46e5;
+  --clr-accent-hover:  #4338ca;
+  --clr-accent-glow:   rgba(79, 70, 229, 0.15);
+
+  /* Semantic */
+  --clr-success:       #16a34a;
+  --clr-warning:       #f59e0b;
+  --clr-danger:        #dc2626;
+  --clr-info:          #2563eb;
+
+  /* Text */
+  --clr-text-primary:  #0f172a;
+  --clr-text-secondary:#64748b;
+  --clr-text-muted:    #94a3b8;
+
+  /* Misc */
+  --radius-sm:         6px;
+  --radius-md:         10px;
+  --radius-lg:         16px;
+  --radius-xl:         24px;
+  --shadow-card:       0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-glow:       0 0 0 rgba(0, 0, 0, 0);
+
+  --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base:   250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark {
+  /* Brand Colors - Dark Theme */
+  --clr-bg-base:       #0f172a;
+  --clr-bg-surface:    #111827;
+  --clr-bg-elevated:   #1e293b;
+  --clr-bg-card:       #111827;
+  --clr-border:        #1e293b;
+  --clr-border-hover:  #334155;
 
   /* Accent — Indigo / Violet */
   --clr-accent:        #6366f1;
@@ -25,20 +63,12 @@
   --clr-info:          #3b82f6;
 
   /* Text */
-  --clr-text-primary:  #f1f5f9;
+  --clr-text-primary:  #f8fafc;
   --clr-text-secondary:#94a3b8;
   --clr-text-muted:    #64748b;
 
-  /* Misc */
-  --radius-sm:         6px;
-  --radius-md:         10px;
-  --radius-lg:         16px;
-  --radius-xl:         24px;
   --shadow-card:       0 4px 24px rgba(0, 0, 0, 0.4);
-  --shadow-glow:       0 0 30px rgba(99, 102, 241, 0.15);
-
-  --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base:   250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-card-hover: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
 
 /* ============================================================
@@ -95,13 +125,11 @@ body {
 }
 .card:hover {
   border-color: var(--clr-border-hover);
-  box-shadow: var(--shadow-card), var(--shadow-glow);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .glass {
-  background: rgba(20, 31, 53, 0.7);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  background: var(--clr-bg-card);
   border: 1px solid var(--clr-border);
 }
 
@@ -131,8 +159,6 @@ body {
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--clr-accent-hover);
-  box-shadow: 0 0 16px var(--clr-accent-glow);
-  transform: translateY(-1px);
 }
 .btn-primary:active:not(:disabled) { transform: translateY(0); }
 
@@ -178,7 +204,7 @@ body {
 .input::placeholder { color: var(--clr-text-muted); }
 .input:focus {
   border-color: var(--clr-accent);
-  box-shadow: 0 0 0 3px var(--clr-accent-glow);
+  box-shadow: 0 0 0 1px var(--clr-accent);
 }
 .input:disabled { opacity: 0.45; cursor: not-allowed; }
 .input.error { border-color: var(--clr-danger); }
@@ -230,8 +256,7 @@ body {
 .kpi-card:hover::before { opacity: 1; }
 .kpi-card:hover {
   border-color: var(--clr-border-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card-hover);
 }
 
 /* ============================================================
@@ -245,6 +270,36 @@ body {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  transition: transform 0.3s ease-in-out;
+  z-index: 100;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+.sidebar-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-in-out;
+}
+.sidebar-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .sidebar-logo {
@@ -256,7 +311,7 @@ body {
 }
 .sidebar-logo-mark {
   width: 32px; height: 32px;
-  background: linear-gradient(135deg, var(--clr-accent), #8b5cf6);
+  background: var(--clr-accent);
   border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
   font-size: 14px; font-weight: 800; color: #fff;
@@ -368,10 +423,8 @@ body {
    Animated Gradient Text
    ============================================================ */
 .gradient-text {
-  background: linear-gradient(135deg, var(--clr-accent) 0%, #a78bfa 50%, #c084fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--clr-accent);
+  font-weight: 700;
 }
 
 /* ============================================================

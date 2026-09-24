@@ -3,11 +3,11 @@ import TopNav from '../../components/shared/TopNav';
 
 export default function AccountsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div className="flex min-h-screen">
       <AccountsSidebar />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="flex-1 flex flex-col min-w-0">
         <TopNav />
-        <main style={{ flex: 1, padding: '1.5rem', overflowY: 'auto' }}>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6">
           {children}
         </main>
       </div>

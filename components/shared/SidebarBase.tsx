@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useUIStore } from '../../store/useUIStore';
+import { X } from 'lucide-react';
+
 interface NavItem {
   href: string;
   label: string;
@@ -23,9 +26,17 @@ export default function SidebarBase({
   title, subtitle, logoLetter, logoGradient, items, sectionLabel,
 }: SidebarProps) {
   const pathname = usePathname();
+  const { isMobileSidebarOpen, closeMobileSidebar } = useUIStore();
 
   return (
-    <aside className="sidebar">
+    <>
+      {/* Mobile Overlay */}
+      <div 
+        className={`sidebar-overlay ${isMobileSidebarOpen ? 'open' : ''}`} 
+        onClick={closeMobileSidebar}
+      />
+
+      <aside className={`sidebar ${isMobileSidebarOpen ? 'open' : ''}`}>
       {/* Logo */}
       <div className="sidebar-logo">
         <div
@@ -72,5 +83,6 @@ export default function SidebarBase({
         <div>Phase 1 — Nexcore Alliance</div>
       </div>
     </aside>
+    </>
   );
 }

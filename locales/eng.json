@@ -262,5 +262,90 @@
     "recentPayments": "Recent Payments",
     "overdueDispatches": "Overdue Dispatches",
     "topClients": "Top Clients"
+  },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Manage your account settings and preferences.",
+    "personalInfo": "Personal Information",
+    "fullName": "Full Name",
+    "mobile": "Mobile Number",
+    "editProfile": "Edit Profile",
+    "changePassword": "Change Password"
+  },
+  "admin": {
+    "users": {
+      "title": "System Users & Access",
+      "subtitle": "Manage staff credentials, assigned operational roles, and account statuses.",
+      "addStaff": "Add Staff User",
+      "employeeCode": "Employee Code",
+      "userName": "User Name",
+      "email": "Email",
+      "phone": "Phone",
+      "role": "Assigned Role",
+      "status": "Status",
+      "joinedDate": "Joined Date",
+      "actions": "Actions",
+      "loading": "Loading users...",
+      "noUsers": "No users found.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "createTitle": "Create Staff User",
+      "fullName": "Full Name *",
+      "emailAddress": "Email Address *",
+      "tempPassword": "Temporary Password *",
+      "createBtn": "Create Account",
+      "creatingBtn": "Creating..."
+    },
+    "roles": {
+      "title": "Role Permission Matrix",
+      "subtitle": "Configure granular access permissions across workspaces and modules.",
+      "loading": "Loading role permissions...",
+      "module": "Permission Module",
+      "category": "Category",
+      "system": "system",
+      "custom": "custom",
+      "note": "Note: System Admin role retains irrevocable system-wide authority.",
+      "save": "Save"
+    },
+    "settings": {
+      "title": "System Configuration & Policies",
+      "subtitle": "Customize enterprise entity info, challan headers, credit defaults, and inventory thresholds.",
+      "loading": "Loading configuration...",
+      "identity": "Business & Challan Header Identity",
+      "companyEn": "Company Name (English)",
+      "companyHi": "Company Name (Hindi)",
+      "phone": "Office / Warehouse Phone",
+      "supportEmail": "Support Email",
+      "address": "Registered Godown Address",
+      "policies": "Operational Policies & Limits",
+      "creditPeriod": "Default Credit Period (Days)",
+      "creditHelp": "Default credit repayment window for new clients",
+      "lowStock": "Low Stock Threshold (Sets)",
+      "lowStockHelp": "Triggers warning banner on warehouse stock view",
+      "units": "Monetary Units",
+      "baseCurrency": "Base Currency",
+      "symbol": "Symbol",
+      "saveBtn": "Save Configuration",
+      "savingBtn": "Saving Policies..."
+    },
+    "audit": {
+      "title": "System Security & Audit Trail",
+      "subtitle": "Immutable chronicle of user logins, dispatches, stock changes, and financial claims.",
+      "filterAction": "Filter action (e.g. login, create)...",
+      "timestamp": "Timestamp",
+      "action": "Action",
+      "entity": "Entity",
+      "operator": "Operator / Role",
+      "ip": "IP Address",
+      "status": "Status",
+      "loading": "Loading audit trail...",
+      "noLogs": "No audit records logged yet."
+    },
+    "dashboard": {
+      "systemAdmin": "System Administration",
+      "welcome": "Welcome back"
+    }
   }
 }

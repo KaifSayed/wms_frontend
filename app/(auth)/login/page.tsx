@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { usePermissionStore } from '../../../store/usePermissionStore';
+import { useTranslation } from '../../../hooks/useTranslation';
 import axiosInstance from '../../../lib/axiosInstance';
+import { useUIStore } from '../../../store/useUIStore';
+import { Moon, Sun } from 'lucide-react';
 
 const ROLE_DASHBOARD_MAP: Record<string, string> = {
   'System Admin': '/admin/dashboard',
@@ -16,8 +19,10 @@ const ROLE_DASHBOARD_MAP: Record<string, string> = {
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t, language, setLanguage } = useTranslation();
   const { setAuth } = useAuthStore();
   const { setPermissions } = usePermissionStore();
+  const { theme, toggleTheme } = useUIStore();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -54,98 +59,68 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem',
-        background: 'radial-gradient(ellipse at 60% 30%, rgba(99,102,241,0.12) 0%, transparent 60%), var(--clr-bg-base)',
-      }}
-    >
-      {/* Decorative blobs */}
-      <div
-        aria-hidden
-        style={{
-          position: 'fixed', top: '15%', left: '10%', width: '380px', height: '380px',
-          background: 'rgba(99,102,241,0.06)', borderRadius: '50%', filter: 'blur(80px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        aria-hidden
-        style={{
-          position: 'fixed', bottom: '15%', right: '10%', width: '300px', height: '300px',
-          background: 'rgba(139,92,246,0.06)', borderRadius: '50%', filter: 'blur(60px)',
-          pointerEvents: 'none',
-        }}
-      />
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-8 bg-[var(--clr-bg-base)] relative">
+      {/* Top Right Controls (Theme & Language) */}
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-3 z-20">
+        <button
+          onClick={toggleTheme}
+          className="h-9 w-9 rounded-full bg-[var(--clr-bg-elevated)] border border-[var(--clr-border)] text-[var(--clr-text-secondary)] hover:text-[var(--clr-text-primary)] transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--clr-accent)]"
+          title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+          aria-label="Toggle theme"
+        >
+          {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+        </button>
 
-      <div
-        style={{
-          width: '100%', maxWidth: '420px',
-          background: 'var(--clr-bg-card)',
-          border: '1px solid var(--clr-border)',
-          borderRadius: 'var(--radius-xl)',
-          padding: '2.25rem',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,102,241,0.08)',
-          position: 'relative', zIndex: 1,
-        }}
-      >
+        <button
+          onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+          className="h-9 px-3 rounded-full bg-[var(--clr-bg-elevated)] border border-[var(--clr-border)] text-[13px] font-semibold text-[var(--clr-text-secondary)] hover:text-[var(--clr-text-primary)] transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--clr-accent)]"
+          title={language === 'en' ? 'Switch to Hindi' : 'Switch to English'}
+          aria-label="Toggle language"
+        >
+          {language === 'en' ? 'हिन्दी' : 'EN'}
+        </button>
+      </div>
+
+      <div className="w-full max-w-[460px] bg-[var(--clr-bg-card)] border border-[var(--clr-border)] rounded-2xl p-7 sm:p-8 shadow-sm relative z-10">
         {/* Logo Mark */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.75rem' }}>
-          <div
-            style={{
-              width: '44px', height: '44px', flexShrink: 0,
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-              borderRadius: '12px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '18px', fontWeight: 800, color: '#fff',
-              boxShadow: '0 4px 16px rgba(99,102,241,0.35)',
-            }}
-          >
+        <div className="flex items-center gap-4 mb-10">
+          <div className="w-14 h-14 shrink-0 bg-[var(--clr-accent)] rounded-xl flex items-center justify-center text-2xl font-black text-white shadow-md">
             W
           </div>
           <div>
-            <div style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--clr-text-primary)' }}>
+            <div className="text-lg font-bold text-[var(--clr-text-primary)]">
               Warehouse Management
             </div>
-            <div style={{ fontSize: '0.6875rem', color: 'var(--clr-text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <div className="text-xs font-semibold text-[var(--clr-text-muted)] uppercase tracking-widest mt-0.5">
               Phase 1 · Nexcore Alliance
             </div>
           </div>
         </div>
 
-        <h1 style={{ fontSize: '1.625rem', fontWeight: 800, color: 'var(--clr-text-primary)', marginBottom: '4px', letterSpacing: '-0.02em' }}>
-          Welcome back
+        <h1 className="text-3xl font-bold text-[var(--clr-text-primary)] mb-2 tracking-tight">
+          {t('auth.welcomeBack')}
         </h1>
-        <p style={{ fontSize: '0.875rem', color: 'var(--clr-text-secondary)', marginBottom: '1.75rem' }}>
-          Sign in to your WMS account to continue
+        <p className="text-[15px] text-[var(--clr-text-secondary)] mb-10">
+          {t('auth.loginSubtitle')}
         </p>
 
         {error && (
           <div
             role="alert"
-            style={{
-              background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)',
-              borderRadius: 'var(--radius-md)', padding: '0.625rem 0.875rem',
-              fontSize: '0.8125rem', color: '#f87171', marginBottom: '1.25rem',
-              display: 'flex', alignItems: 'center', gap: '6px',
-            }}
+            className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-3 text-sm text-rose-600 mb-6 flex items-center gap-2 font-medium"
           >
-            <span>⚠</span> {error}
+            <span>⚠</span> {t('auth.invalidCredentials')}
           </div>
         )}
 
-        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleLogin} className="space-y-6">
           {/* Email */}
           <div className="form-group">
-            <label htmlFor="email" className="form-label">Email Address</label>
+            <label htmlFor="email" className="form-label">{t('auth.email')}</label>
             <input
               id="email"
               type="email"
-              className="input"
+              className="input py-3 bg-[var(--clr-bg-surface)]"
               placeholder="user@wms.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -156,29 +131,24 @@ export default function LoginPage() {
 
           {/* Password */}
           <div className="form-group">
-            <label htmlFor="password" className="form-label">Password</label>
-            <div style={{ position: 'relative' }}>
+            <label htmlFor="password" className="form-label">{t('auth.password')}</label>
+            <div className="relative">
               <input
                 id="password"
                 type={showPass ? 'text' : 'password'}
-                className="input"
+                className="input py-3 pr-14 font-mono tracking-wider bg-[var(--clr-bg-surface)]"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="current-password"
-                style={{ paddingRight: '2.75rem' }}
               />
               <button
                 type="button"
                 onClick={() => setShowPass((p) => !p)}
-                tabIndex={-1}
-                style={{
-                  position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)',
-                  background: 'none', border: 'none', cursor: 'pointer',
-                  color: 'var(--clr-text-muted)', fontSize: '0.75rem', fontWeight: 500,
-                  padding: '2px 4px',
-                }}
+                tabIndex={0}
+                aria-label={showPass ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--clr-text-muted)] hover:text-[var(--clr-text-primary)] transition-colors bg-transparent border-none p-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--clr-accent)] rounded"
               >
                 {showPass ? 'Hide' : 'Show'}
               </button>
@@ -189,44 +159,20 @@ export default function LoginPage() {
           <button
             id="btn-login"
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-primary w-full mt-2 py-3 text-[17px] font-bold tracking-wide"
             disabled={loading}
-            style={{ marginTop: '0.5rem', padding: '0.6875rem 1rem', fontSize: '0.9375rem', position: 'relative' }}
           >
             {loading ? (
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="spinner" style={{ width: '16px', height: '16px', borderWidth: '2px' }} />
-                Signing in…
+              <span className="flex items-center justify-center gap-2">
+                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                {t('common.loading')}
               </span>
             ) : (
-              'Sign In'
+              t('auth.login')
             )}
           </button>
         </form>
 
-        {/* Divider */}
-        <div style={{ margin: '1.5rem 0 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div className="divider" style={{ flex: 1, margin: 0 }} />
-          <span style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)', whiteSpace: 'nowrap' }}>Quick Access</span>
-          <div className="divider" style={{ flex: 1, margin: 0 }} />
-        </div>
-
-        {/* Demo credential hint */}
-        <div
-          style={{
-            background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
-            borderRadius: 'var(--radius-md)', padding: '0.75rem',
-            fontSize: '0.75rem', color: 'var(--clr-text-secondary)',
-            lineHeight: 1.7,
-          }}
-        >
-          <div style={{ fontWeight: 600, color: 'var(--clr-accent-hover)', marginBottom: '4px' }}>Default Admin Credentials</div>
-          <div><span style={{ color: 'var(--clr-text-muted)' }}>Email:</span> admin@wms.com</div>
-          <div><span style={{ color: 'var(--clr-text-muted)' }}>Password:</span> Admin@12345</div>
-          <div style={{ marginTop: '4px', color: 'var(--clr-text-muted)', fontSize: '0.6875rem' }}>
-            Run <code style={{ background: 'rgba(0,0,0,0.3)', padding: '1px 5px', borderRadius: '4px' }}>npm run seed</code> in wms_backend/ first.
-          </div>
-        </div>
       </div>
     </div>
   );

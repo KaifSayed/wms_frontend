@@ -3,8 +3,10 @@
 import React, { useState } from 'react';
 import { useGetAuditLogs } from '../../../hooks/useAdmin';
 import { formatDate } from '../../../utils/formatters';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 export default function AuditLogViewerPage() {
+  const { t } = useTranslation();
   const [actionFilter, setActionFilter] = useState('');
   const { data: logs = [], isLoading } = useGetAuditLogs({
     action: actionFilter || undefined,
@@ -14,83 +16,83 @@ export default function AuditLogViewerPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-white">System Security & Audit Trail</h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Immutable chronicle of user logins, dispatches, stock changes, and financial claims.
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--clr-text-primary)]">{t('admin.audit.title')}</h1>
+          <p className="text-sm text-[var(--clr-text-secondary)] mt-1">
+            {t('admin.audit.subtitle')}
           </p>
         </div>
 
         <div className="w-full sm:w-64">
           <input
             type="text"
-            placeholder="Filter action (e.g. login, create)..."
+            placeholder={t('admin.audit.filterAction')}
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            className="input"
           />
         </div>
       </div>
 
       {/* Audit Log Table */}
-      <div className="bg-slate-900/80 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+      <div className="bg-[var(--clr-bg-card)] rounded-2xl border border-[var(--clr-border)] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/80 text-slate-400 font-semibold uppercase tracking-wider border-b border-slate-800">
+          <table className="w-full text-left text-sm data-table">
+            <thead className="bg-[var(--clr-bg-elevated)] text-[var(--clr-text-secondary)] font-semibold uppercase tracking-wider border-b border-[var(--clr-border)]">
               <tr>
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4">Action</th>
-                <th className="py-3 px-4">Entity</th>
-                <th className="py-3 px-4">Operator / Role</th>
-                <th className="py-3 px-4">IP Address</th>
-                <th className="py-3 px-4 text-center">Status</th>
+                <th className="py-3 px-4">{t('admin.audit.timestamp')}</th>
+                <th className="py-3 px-4">{t('admin.audit.action')}</th>
+                <th className="py-3 px-4">{t('admin.audit.entity')}</th>
+                <th className="py-3 px-4">{t('admin.audit.operator')}</th>
+                <th className="py-3 px-4">{t('admin.audit.ip')}</th>
+                <th className="py-3 px-4 text-center">{t('admin.audit.status')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-sans">
+            <tbody className="divide-y divide-[var(--clr-border)] font-sans">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
-                    Loading audit trail...
+                  <td colSpan={6} className="py-8 text-center text-[var(--clr-text-muted)]">
+                    {t('admin.audit.loading')}
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
-                    No audit records logged yet.
+                  <td colSpan={6} className="py-8 text-center text-[var(--clr-text-muted)]">
+                    {t('admin.audit.noLogs')}
                   </td>
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log._id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3 px-4 font-mono text-slate-400 text-[11px]">
+                  <tr key={log._id} className="hover:bg-[var(--clr-bg-elevated)] transition-colors">
+                    <td className="py-3 px-4 font-mono text-[var(--clr-text-secondary)] text-sm">
                       {formatDate(log.createdAt)}
                     </td>
 
-                    <td className="py-3 px-4 font-mono font-bold text-indigo-400">
+                    <td className="py-3 px-4 font-mono font-medium text-[var(--clr-accent)]">
                       {log.action}
                     </td>
 
-                    <td className="py-3 px-4 text-white font-medium">
+                    <td className="py-3 px-4 text-[var(--clr-text-primary)] font-medium">
                       {log.entity}
                       {log.entityId && (
-                        <span className="text-[10px] text-slate-500 font-mono ml-1.5">
+                        <span className="text-xs text-[var(--clr-text-muted)] font-mono ml-1.5">
                           ({log.entityId})
                         </span>
                       )}
                     </td>
 
                     <td className="py-3 px-4">
-                      <span className="text-white block font-semibold">{log.userName}</span>
-                      <span className="text-[10px] text-slate-400">{log.userRole}</span>
+                      <span className="text-[var(--clr-text-primary)] block font-semibold">{log.userName}</span>
+                      <span className="text-xs text-[var(--clr-text-secondary)]">{log.userRole}</span>
                     </td>
 
-                    <td className="py-3 px-4 font-mono text-slate-400">{log.ipAddress}</td>
+                    <td className="py-3 px-4 font-mono text-[var(--clr-text-secondary)]">{log.ipAddress}</td>
 
                     <td className="py-3 px-4 text-center">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full uppercase ${
                           log.status === 'Success'
-                            ? 'bg-emerald-500/10 text-emerald-400'
-                            : 'bg-rose-500/10 text-rose-400'
+                            ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                            : 'bg-rose-500/10 text-rose-600 border border-rose-500/20'
                         }`}
                       >
                         {log.status}

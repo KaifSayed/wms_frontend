@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useGetSettings, useUpdateSettings, SystemSettings } from '../../../hooks/useAdmin';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 export default function SystemSettingsPage() {
+  const { t } = useTranslation();
   const { data: settings, isLoading } = useGetSettings();
   const updateSettingsMutation = useUpdateSettings();
 
@@ -36,88 +38,88 @@ export default function SystemSettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-black tracking-tight text-white">System Configuration & Policies</h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Customize enterprise entity info, challan headers, credit defaults, and inventory thresholds.
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--clr-text-primary)]">{t('admin.settings.title')}</h1>
+        <p className="text-sm text-[var(--clr-text-secondary)] mt-1">
+          {t('admin.settings.subtitle')}
         </p>
       </div>
 
-      <div className="bg-slate-900/80 rounded-2xl p-6 border border-slate-800 shadow-xl">
+      <div className="bg-[var(--clr-bg-card)] rounded-2xl p-6 border border-[var(--clr-border)] shadow-sm">
         {isLoading ? (
-          <div className="py-12 text-center text-slate-500 text-xs">Loading configuration...</div>
+          <div className="py-12 text-center text-[var(--clr-text-muted)] text-sm">{t('admin.settings.loading')}</div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-6 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Business Identity */}
             <div>
-              <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">
-                Business & Challan Header Identity
+              <h3 className="text-sm font-bold text-[var(--clr-accent)] uppercase tracking-wider mb-4">
+                {t('admin.settings.identity')}
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">
-                    Company Name (English)
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="form-group">
+                  <label className="form-label">
+                    {t('admin.settings.companyEn')}
                   </label>
                   <input
                     type="text"
                     value={formData.businessName || ''}
                     onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white"
+                    className="input"
                   />
                 </div>
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">
-                    Company Name (Hindi)
+                <div className="form-group">
+                  <label className="form-label">
+                    {t('admin.settings.companyHi')}
                   </label>
                   <input
                     type="text"
                     value={formData.businessNameHi || ''}
                     onChange={(e) => setFormData({ ...formData, businessNameHi: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white font-sans"
+                    className="input font-sans"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Office / Warehouse Phone</label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                <div className="form-group">
+                  <label className="form-label">{t('admin.settings.phone')}</label>
                   <input
                     type="text"
                     value={formData.businessPhone || ''}
                     onChange={(e) => setFormData({ ...formData, businessPhone: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white"
+                    className="input"
                   />
                 </div>
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Support Email</label>
+                <div className="form-group">
+                  <label className="form-label">{t('admin.settings.supportEmail')}</label>
                   <input
                     type="email"
                     value={formData.businessEmail || ''}
                     onChange={(e) => setFormData({ ...formData, businessEmail: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white"
+                    className="input"
                   />
                 </div>
               </div>
 
-              <div className="mt-3">
-                <label className="block font-semibold text-slate-300 mb-1">Registered Godown Address</label>
+              <div className="form-group mt-5">
+                <label className="form-label">{t('admin.settings.address')}</label>
                 <textarea
                   rows={2}
                   value={formData.businessAddress || ''}
                   onChange={(e) => setFormData({ ...formData, businessAddress: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white resize-none"
+                  className="input resize-none"
                 />
               </div>
             </div>
 
             {/* Warehouse & Credit Thresholds */}
-            <div className="pt-4 border-t border-slate-800">
-              <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">
-                Operational Policies & Limits
+            <div className="pt-6 border-t border-[var(--clr-border)]">
+              <h3 className="text-sm font-bold text-[var(--clr-accent)] uppercase tracking-wider mb-4">
+                {t('admin.settings.policies')}
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">
-                    Default Credit Period (Days)
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="form-group">
+                  <label className="form-label">
+                    {t('admin.settings.creditPeriod')}
                   </label>
                   <input
                     type="number"
@@ -130,16 +132,16 @@ export default function SystemSettingsPage() {
                         defaultCreditPeriodDays: parseInt(e.target.value) || 30,
                       })
                     }
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white font-mono"
+                    className="input font-mono"
                   />
-                  <span className="text-[10px] text-slate-500 mt-1 block">
-                    Default credit repayment window for new clients
+                  <span className="text-xs text-[var(--clr-text-muted)] mt-1 block">
+                    {t('admin.settings.creditHelp')}
                   </span>
                 </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">
-                    Low Stock Threshold (Sets)
+                <div className="form-group">
+                  <label className="form-label">
+                    {t('admin.settings.lowStock')}
                   </label>
                   <input
                     type="number"
@@ -152,50 +154,50 @@ export default function SystemSettingsPage() {
                         lowStockThreshold: parseInt(e.target.value) || 10,
                       })
                     }
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white font-mono"
+                    className="input font-mono"
                   />
-                  <span className="text-[10px] text-slate-500 mt-1 block">
-                    Triggers warning banner on warehouse stock view
+                  <span className="text-xs text-[var(--clr-text-muted)] mt-1 block">
+                    {t('admin.settings.lowStockHelp')}
                   </span>
                 </div>
               </div>
             </div>
 
             {/* Currency settings */}
-            <div className="pt-4 border-t border-slate-800">
-              <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">
-                Monetary Units
+            <div className="pt-6 border-t border-[var(--clr-border)]">
+              <h3 className="text-sm font-bold text-[var(--clr-accent)] uppercase tracking-wider mb-4">
+                {t('admin.settings.units')}
               </h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Base Currency</label>
+              <div className="grid grid-cols-2 gap-5">
+                <div className="form-group">
+                  <label className="form-label">{t('admin.settings.baseCurrency')}</label>
                   <input
                     type="text"
                     disabled
                     value="INR (Indian Rupee)"
-                    className="w-full bg-slate-950/50 border border-slate-800 rounded-lg p-2.5 text-slate-400 font-mono"
+                    className="input bg-[var(--clr-bg-base)] text-[var(--clr-text-muted)] font-mono"
                   />
                 </div>
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Symbol</label>
+                <div className="form-group">
+                  <label className="form-label">{t('admin.settings.symbol')}</label>
                   <input
                     type="text"
                     disabled
                     value="₹"
-                    className="w-full bg-slate-950/50 border border-slate-800 rounded-lg p-2.5 text-slate-400 font-mono font-bold"
+                    className="input bg-[var(--clr-bg-base)] text-[var(--clr-text-muted)] font-mono font-bold"
                   />
                 </div>
               </div>
             </div>
 
             {/* Submit */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-[var(--clr-border)]">
               <button
                 type="submit"
                 disabled={updateSettingsMutation.isPending}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg transition-all"
+                className="btn btn-primary"
               >
-                {updateSettingsMutation.isPending ? 'Saving Policies...' : 'Save Configuration'}
+                {updateSettingsMutation.isPending ? t('admin.settings.savingBtn') : t('admin.settings.saveBtn')}
               </button>
             </div>
           </form>

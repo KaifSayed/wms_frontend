@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useGetRoles, useUpdateRole } from '../../../hooks/useAdmin';
+import { useTranslation } from '../../../hooks/useTranslation';
 
 const PERMISSION_KEYS = [
   { key: 'products-catalogue', label: 'Products Catalogue', category: 'Warehouse' },
@@ -20,6 +21,7 @@ const PERMISSION_KEYS = [
 ];
 
 export default function RolesMatrixPage() {
+  const { t } = useTranslation();
   const { data: roles = [], isLoading } = useGetRoles();
   const updateRoleMutation = useUpdateRole();
 
@@ -62,39 +64,39 @@ export default function RolesMatrixPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-white">Role Permission Matrix</h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Configure granular access permissions across workspaces and modules.
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--clr-text-primary)]">{t('admin.roles.title')}</h1>
+          <p className="text-sm text-[var(--clr-text-secondary)] mt-1">
+            {t('admin.roles.subtitle')}
           </p>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="py-20 text-center text-slate-500">Loading role permissions...</div>
+        <div className="py-20 text-center text-[var(--clr-text-muted)]">{t('admin.roles.loading')}</div>
       ) : (
-        <div className="bg-slate-900/80 rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
+        <div className="bg-[var(--clr-bg-card)] rounded-2xl border border-[var(--clr-border)] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-950 text-slate-300 font-semibold uppercase tracking-wider border-b border-slate-800">
+            <table className="w-full text-left text-sm data-table border-collapse">
+              <thead className="bg-[var(--clr-bg-elevated)] text-[var(--clr-text-secondary)] font-semibold uppercase tracking-wider border-b border-[var(--clr-border)]">
                 <tr>
-                  <th className="py-3.5 px-4 min-w-[200px]">Permission Module</th>
-                  <th className="py-3.5 px-3">Category</th>
+                  <th className="py-3.5 px-4 min-w-[200px]">{t('admin.roles.module')}</th>
+                  <th className="py-3.5 px-3">{t('admin.roles.category')}</th>
                   {roles.map((r) => (
                     <th key={r._id} className="py-3.5 px-3 text-center min-w-[120px]">
-                      <span className="block font-bold text-white">{r.roleName}</span>
-                      <span className="text-[10px] text-slate-500 font-normal lowercase">
-                        {r.isDefault ? 'system' : 'custom'}
+                      <span className="block font-bold text-[var(--clr-text-primary)]">{r.roleName}</span>
+                      <span className="text-[10px] text-[var(--clr-text-muted)] font-normal lowercase">
+                        {r.isDefault ? t('admin.roles.system') : t('admin.roles.custom')}
                       </span>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-sans">
+              <tbody className="divide-y divide-[var(--clr-border)] font-sans">
                 {PERMISSION_KEYS.map((perm) => (
-                  <tr key={perm.key} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-3 px-4 font-medium text-white">{perm.label}</td>
+                  <tr key={perm.key} className="hover:bg-[var(--clr-bg-elevated)] transition-colors">
+                    <td className="py-3 px-4 font-medium text-[var(--clr-text-primary)]">{perm.label}</td>
                     <td className="py-3 px-3">
-                      <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400">
+                      <span className="px-2.5 py-1 rounded-md bg-[var(--clr-bg-elevated)] border border-[var(--clr-border)] text-xs text-[var(--clr-text-secondary)]">
                         {perm.category}
                       </span>
                     </td>
@@ -110,8 +112,8 @@ export default function RolesMatrixPage() {
                             onClick={() => handleToggle(r.roleName, perm.key)}
                             className={`w-7 h-7 rounded-lg inline-flex items-center justify-center font-bold text-xs transition-all ${
                               isAllowed
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-slate-950 text-slate-600 border border-slate-800'
+                                ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30'
+                                : 'bg-[var(--clr-bg-elevated)] text-[var(--clr-text-muted)] border border-[var(--clr-border)]'
                             } ${isSystemAdmin ? 'cursor-not-allowed opacity-80' : 'cursor-pointer hover:scale-105'}`}
                           >
                             {isAllowed ? '✓' : '—'}
@@ -126,20 +128,20 @@ export default function RolesMatrixPage() {
           </div>
 
           {/* Save Bar */}
-          <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
-            <span className="text-xs text-slate-400">
-              Note: System Admin role retains irrevocable system-wide authority.
+          <div className="p-4 bg-[var(--clr-bg-elevated)] border-t border-[var(--clr-border)] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span className="text-xs text-[var(--clr-text-secondary)]">
+              {t('admin.roles.note')}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               {roles
                 .filter((r) => r.roleName !== 'System Admin')
                 .map((r) => (
                   <button
                     key={r._id}
                     onClick={() => handleSave(r.roleName)}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow transition-colors"
+                    className="btn btn-primary text-sm px-4 py-2"
                   >
-                    Save {r.roleName}
+                    {t('admin.roles.save')} {r.roleName}
                   </button>
                 ))}
             </div>

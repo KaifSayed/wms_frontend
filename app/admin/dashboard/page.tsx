@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useTranslation } from '../../../hooks/useTranslation';
 import Link from 'next/link';
 
 const quickLinks = [
@@ -12,16 +13,17 @@ const quickLinks = [
 
 export default function AdminDashboardPage() {
   const { user } = useAuthStore();
+  const { t } = useTranslation();
 
   return (
     <div>
       {/* Welcome Header */}
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--clr-accent-hover)', marginBottom: '4px' }}>
-          System Administration
+          {t('admin.dashboard.systemAdmin')}
         </div>
         <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--clr-text-primary)', letterSpacing: '-0.025em', marginBottom: '6px' }}>
-          Welcome back, {user?.name?.split(' ')[0] || 'Admin'} 👋
+          {t('admin.dashboard.welcome')}, {user?.name?.split(' ')[0] || 'Admin'} 👋
         </h1>
         <p style={{ color: 'var(--clr-text-secondary)', fontSize: '0.875rem' }}>
           WMS Phase 1 — Women's Clothing Warehouse & Sales Management Platform

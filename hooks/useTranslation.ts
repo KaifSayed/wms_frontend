@@ -1,6 +1,6 @@
 import { useLanguageStore } from '../store/useLanguageStore';
-import en from '../locales/en.json';
-import hi from '../locales/hi.json';
+import en from '../locales/eng.json';
+import hi from '../locales/hin.json';
 
 const translations = { en, hi };
 
