@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '../store/useAuthStore';
 
 const ROLE_DASHBOARD_MAP: Record<string, string> = {
-  'System Admin': '/admin/dashboard',
-  'Warehouse Manager': '/warehouse/dashboard',
-  'Shop Manager': '/shop/dashboard',
-  Accountant: '/accounts/dashboard',
-  Viewer: '/dashboard',
+  'System Admin':      '/admin/dashboard',
+  'Warehouse Manager': '/admin/dashboard',
+  'Shop Manager':      '/admin/dashboard',
+  Accountant:          '/admin/dashboard',
+  Viewer:              '/admin/dashboard',
 };
 
 /**

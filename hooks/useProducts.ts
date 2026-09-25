@@ -5,24 +5,22 @@ export interface Product {
   _id: string;
   productCode: string;
   name: string;
-  nameHi?: string;
-  description?: string;
-  category: string;
-  pieceType: '1-piece' | '2-piece' | '3-piece';
-  piecesPerSet: number;
-  pieceBreakdown?: string[];
-  wholesalePrice: number;
-  retailPrice: number;
+  type?: string; // '1pes' | '2pes' | '3pes' | custom
+  pricePerSet: number;
+  wholesalePrice?: number;
+  workshop?: string; // 'Karkhana 1', 'Karkhana 2', etc.
   color?: string;
-  size?: string;
-  season?: string;
-  batchNumber?: string;
-  images?: string[];
+  description?: string;
+  quantity?: number;
+  initialStock?: number;
   isActive: boolean;
   createdAt?: string;
+  updatedAt?: string;
+  createdByEmail?: string;
+  updatedByEmail?: string;
 }
 
-export const useGetProducts = (params?: { category?: string; season?: string; search?: string }) => {
+export const useGetProducts = (params?: { search?: string; type?: string }) => {
   return useQuery({
     queryKey: ['products', params],
     queryFn: async () => {
@@ -46,12 +44,13 @@ export const useGetProduct = (id: string) => {
 export const useCreateProduct = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (productData: Partial<Product>) => {
+    mutationFn: async (productData: any) => {
       const { data } = await axiosInstance.post('/products', productData);
       return data.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['warehouse-stock'] });
     },
   });
 };
@@ -59,13 +58,28 @@ export const useCreateProduct = () => {
 export const useUpdateProduct = (id: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (productData: Partial<Product>) => {
+    mutationFn: async (productData: any) => {
       const { data } = await axiosInstance.put(`/products/${id}`, productData);
       return data.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['warehouse-stock'] });
       queryClient.invalidateQueries({ queryKey: ['product', id] });
+    },
+  });
+};
+
+export const useDeleteProduct = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data } = await axiosInstance.delete(`/products/${id}`);
+      return data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['warehouse-stock'] });
     },
   });
 };

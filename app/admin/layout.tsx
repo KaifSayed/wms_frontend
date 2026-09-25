@@ -1,15 +1,13 @@
-'use client';
-
 import AdminSidebar from '../../components/admin/AdminSidebar';
 import TopNav from '../../components/shared/TopNav';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen">
+    <div style={{ display: 'flex', minHeight: '100vh' }}>
       <AdminSidebar />
-      <div className="flex-1 flex flex-col min-w-0">
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <TopNav />
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <main style={{ flex: 1, overflowY: 'auto', padding: '1.5rem 1.75rem' }}>
           {children}
         </main>
       </div>

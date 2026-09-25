@@ -80,7 +80,7 @@ export default function SidebarBase({
         color: 'var(--clr-text-muted)',
       }}>
         <div style={{ fontWeight: 600, marginBottom: '1px' }}>WMS v1.0</div>
-        <div>Phase 1 — Nexcore Alliance</div>
+        <div>Phase 1 — WMS</div>
       </div>
     </aside>
     </>

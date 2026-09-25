@@ -191,6 +191,7 @@ export default function LoginPage() {
                 type="button"
                 className="login-forgot-btn"
                 id="btn-forgot-password"
+                onClick={() => router.push('/forgot-password')}
               >
                 {t('auth.forgotPassword')}
               </button>

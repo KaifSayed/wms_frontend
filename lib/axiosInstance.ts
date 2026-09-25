@@ -20,8 +20,11 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
-      useAuthStore.getState().logout();
-      window.location.href = '/login';
+      const pathname = window.location.pathname;
+      if (!pathname.includes('/login') && !pathname.includes('/forgot-password')) {
+        useAuthStore.getState().logout();
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
