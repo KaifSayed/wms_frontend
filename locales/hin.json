@@ -63,11 +63,18 @@
     "password": "पासवर्ड",
     "currentPassword": "वर्तमान पासवर्ड",
     "newPassword": "नया पासवर्ड",
+    "confirmNewPassword": "नया पासवर्ड पुष्टि करें",
     "welcomeBack": "वापसी पर स्वागत है",
     "loginSubtitle": "अपने WMS खाते में लॉग इन करें",
     "invalidCredentials": "ईमेल या पासवर्ड गलत है",
     "changePassword": "पासवर्ड बदलें",
-    "resetPassword": "पासवर्ड रीसेट करें"
+    "resetPassword": "पासवर्ड रीसेट करें",
+    "rememberMe": "मुझे याद रखें",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "showPassword": "दिखाएं",
+    "hidePassword": "छुपाएं",
+    "footerText": "© 2025 Khushi NX · गोदाम प्रबंधन प्रणाली",
+    "passwordMismatch": "नया पासवर्ड और पुष्टि पासवर्ड मेल नहीं खाते"
   },
   "warehouse": {
     "title": "गोदाम",
@@ -269,8 +276,21 @@
     "personalInfo": "व्यक्तिगत जानकारी",
     "fullName": "पूरा नाम",
     "mobile": "मोबाइल नंबर",
+    "role": "भूमिका",
+    "status": "स्थिति",
+    "employeeId": "कर्मचारी आईडी",
+    "active": "सक्रिय",
+    "inactive": "निष्क्रिय",
+    "notProvided": "उपलब्ध नहीं",
     "editProfile": "प्रोफ़ाइल संपादित करें",
-    "changePassword": "पासवर्ड बदलें"
+    "changePassword": "पासवर्ड बदलें",
+    "saveChanges": "बदलाव सहेजें",
+    "saving": "सहेजा जा रहा है...",
+    "updating": "अपडेट हो रहा है...",
+    "cancel": "रद्द करें",
+    "updatePassword": "पासवर्ड अपडेट करें",
+    "loadingProfile": "प्रोफ़ाइल लोड हो रही है...",
+    "failedToLoad": "प्रोफ़ाइल लोड करने में विफल"
   },
   "admin": {
     "users": {

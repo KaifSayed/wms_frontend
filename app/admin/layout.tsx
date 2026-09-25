@@ -1,3 +1,5 @@
+'use client';
+
 import AdminSidebar from '../../components/admin/AdminSidebar';
 import TopNav from '../../components/shared/TopNav';
 

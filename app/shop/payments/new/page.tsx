@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { useGetClients } from '../../../../hooks/useClients';
 import { useGetDispatches } from '../../../../hooks/useDispatches';
 import { useCreatePayment } from '../../../../hooks/usePayments';
@@ -12,17 +13,17 @@ export default function RecordPaymentPage() {
   const router = useRouter();
   const { data: clients = [] } = useGetClients();
 
-  const [clientId, setClientId] = useState('');
-  const [dispatchId, setDispatchId] = useState('');
-  const [amount, setAmount] = useState<number>(0);
-  const [paymentMethod, setPaymentMethod] = useState('UPI');
-  const [referenceNumber, setReferenceNumber] = useState('');
-  const [notes, setNotes] = useState('');
+  const [clientId,         setClientId]         = useState('');
+  const [dispatchId,       setDispatchId]       = useState('');
+  const [amount,           setAmount]           = useState<number>(0);
+  const [paymentMethod,    setPaymentMethod]    = useState('UPI');
+  const [referenceNumber,  setReferenceNumber]  = useState('');
+  const [notes,            setNotes]            = useState('');
 
   const { data: dispatches = [] } = useGetDispatches({ client: clientId || undefined });
-  const createPaymentMutation = useCreatePayment();
+  const createPaymentMutation     = useCreatePayment();
 
-  const selectedClient = clients.find((c) => c._id === clientId);
+  const selectedClient    = clients.find((c) => c._id === clientId);
   const pendingDispatches = dispatches.filter((d) => d.amountOutstanding > 0);
 
   const handleSelectDispatch = (dId: string) => {
@@ -36,98 +37,96 @@ export default function RecordPaymentPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientId || amount <= 0) {
-      alert('Please select client and specify a valid payment amount.');
+      alert('Please select a client and specify a valid payment amount.');
       return;
     }
 
     await createPaymentMutation.mutateAsync({
-      client: clientId,
-      dispatch: dispatchId || undefined,
-      amount: Number(amount),
+      client:          clientId,
+      dispatch:        dispatchId || undefined,
+      amount:          Number(amount),
       paymentMethod,
-      referenceNumber,
-      notes,
+      referenceNumber: referenceNumber || undefined,
+      notes:           notes || undefined,
     });
 
     router.push('/shop/payments');
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/shop/payments" className="hover:text-white">
-          Payments
+    <div style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+      {/* ── BREADCRUMB ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8125rem' }}>
+        <Link href="/shop/payments" className="btn btn-ghost" style={{ padding: '0.25rem 0.5rem', fontSize: '0.8125rem' }}>
+          <ArrowLeft size={14} /> Payments
         </Link>
-        <span>/</span>
-        <span className="text-white">Record Payment</span>
+        <span style={{ color: 'var(--clr-text-muted)' }}>/</span>
+        <span style={{ color: 'var(--clr-text-primary)', fontWeight: 600 }}>Record Payment</span>
       </div>
 
-      <div className="bg-slate-900/80 rounded-2xl p-6 border border-slate-800 shadow-xl">
-        <div className="pb-4 mb-6 border-b border-slate-800">
-          <h1 className="text-2xl font-black text-white">Record Client Settlement Payment</h1>
-          <p className="text-xs text-slate-400 mt-1">
+      {/* ── FORM CARD ── */}
+      <div className="card" style={{ padding: '1.75rem' }}>
+        <div style={{ paddingBottom: '1.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--clr-border)' }}>
+          <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--clr-text-primary)', marginBottom: '4px' }}>
+            Record Client Settlement Payment
+          </h1>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--clr-text-secondary)' }}>
             Capture incoming funds, reduce client ledger balance, and mark dispatches paid.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+
           {/* Client Selection */}
-          <div>
-            <label className="block font-semibold text-slate-300 mb-1.5">
-              Select Client / Boutique *
-            </label>
+          <div className="form-group">
+            <label className="form-label">Select Client / Boutique *</label>
             <select
+              id="payment-client"
+              className="input"
               value={clientId}
-              onChange={(e) => {
-                setClientId(e.target.value);
-                setDispatchId('');
-              }}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500"
+              onChange={(e) => { setClientId(e.target.value); setDispatchId(''); setAmount(0); }}
               required
             >
-              <option value="">-- Choose Paying Client --</option>
+              <option value="">— Choose Paying Client —</option>
               {clients.map((c) => (
                 <option key={c._id} value={c._id}>
-                  {c.clientCode} — {c.name} ({c.shopName || c.city}) — Due:{' '}
-                  {formatCurrencyINR(c.currentOutstanding)}
+                  {c.clientCode} — {c.name} ({c.shopName || c.city}) — Due: {formatCurrencyINR(c.currentOutstanding)}
                 </option>
               ))}
             </select>
           </div>
 
+          {/* Client Context */}
           {selectedClient && (
-            <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+            <div style={{ background: 'var(--clr-bg-elevated)', borderRadius: 'var(--radius-md)', padding: '0.875rem 1rem', border: '1px solid var(--clr-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase">
-                  Total Outstanding Balance
-                </span>
-                <span className="text-lg font-bold font-mono text-amber-400">
+                <div style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-secondary)', marginBottom: '2px' }}>Total Outstanding</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800, fontFamily: 'monospace', color: 'var(--clr-warning)' }}>
                   {formatCurrencyINR(selectedClient.currentOutstanding)}
-                </span>
+                </div>
               </div>
-              <div className="text-right">
-                <span className="text-slate-400 block text-[10px] uppercase">Credit Score</span>
-                <span className="font-bold text-white">{selectedClient.creditScore}</span>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-secondary)', marginBottom: '2px' }}>Credit Score</div>
+                <div style={{ fontWeight: 700, color: 'var(--clr-text-primary)' }}>{selectedClient.creditScore}</div>
               </div>
             </div>
           )}
 
-          {/* Link to specific dispatch (optional) */}
+          {/* Link to Dispatch (optional) */}
           {clientId && (
-            <div>
-              <label className="block font-semibold text-slate-300 mb-1.5">
-                Link to Invoice / Dispatch (Optional)
-              </label>
+            <div className="form-group">
+              <label className="form-label">Link to Invoice / Dispatch (Optional)</label>
               <select
+                id="payment-dispatch"
+                className="input"
                 value={dispatchId}
                 onChange={(e) => handleSelectDispatch(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none"
               >
-                <option value="">-- Apply to Oldest Ledger Dues / General Advance --</option>
+                <option value="">— Apply to Oldest Dues / General Advance —</option>
                 {pendingDispatches.map((d) => (
                   <option key={d._id} value={d._id}>
-                    {d.dispatchNumber} — Invoiced: {formatCurrencyINR(d.totalAmount)} (Due:{' '}
-                    {formatCurrencyINR(d.amountOutstanding)})
+                    {d.dispatchNumber} — Invoiced: {formatCurrencyINR(d.totalAmount)} (Due: {formatCurrencyINR(d.amountOutstanding)})
                   </option>
                 ))}
               </select>
@@ -135,30 +134,31 @@ export default function RecordPaymentPage() {
           )}
 
           {/* Amount & Method */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block font-semibold text-slate-300 mb-1.5">
-                Amount Received (₹) *
-              </label>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+            <div className="form-group">
+              <label className="form-label">Amount Received (₹) *</label>
               <input
+                id="payment-amount"
                 type="number"
                 min="1"
                 required
-                value={amount}
+                className="input"
+                value={amount || ''}
                 onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white font-mono font-bold text-sm focus:outline-none focus:border-indigo-500"
+                style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '1rem' }}
+                placeholder="0"
               />
             </div>
-
-            <div>
-              <label className="block font-semibold text-slate-300 mb-1.5">Payment Method *</label>
+            <div className="form-group">
+              <label className="form-label">Payment Method *</label>
               <select
+                id="payment-method"
+                className="input"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none"
               >
-                <option value="UPI">UPI (Google Pay, PhonePe, Paytm)</option>
-                <option value="Bank Transfer">Bank Transfer (NEFT / RTGS / IMPS)</option>
+                <option value="UPI">UPI (Google Pay / PhonePe)</option>
+                <option value="Bank Transfer">Bank Transfer (NEFT/RTGS)</option>
                 <option value="Cash">Cash Handover</option>
                 <option value="Cheque">Bank Cheque</option>
               </select>
@@ -166,43 +166,41 @@ export default function RecordPaymentPage() {
           </div>
 
           {/* Reference # */}
-          <div>
-            <label className="block font-semibold text-slate-300 mb-1.5">
-              Reference / Transaction ID / Cheque #
-            </label>
+          <div className="form-group">
+            <label className="form-label">Reference / Transaction ID / Cheque #</label>
             <input
+              id="payment-ref"
               type="text"
+              className="input"
               placeholder="e.g. UPI Ref #408912384920 or Cheque #891201"
               value={referenceNumber}
               onChange={(e) => setReferenceNumber(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white font-mono placeholder-slate-500"
+              style={{ fontFamily: 'monospace' }}
             />
           </div>
 
           {/* Notes */}
-          <div>
-            <label className="block font-semibold text-slate-300 mb-1.5">Notes</label>
+          <div className="form-group">
+            <label className="form-label">Notes</label>
             <textarea
+              id="payment-notes"
               rows={2}
+              className="input"
+              placeholder="Payment remarks or receiver memo..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Payment remarks or receiver memo..."
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white resize-none"
+              style={{ resize: 'none' }}
             />
           </div>
 
           {/* Submit */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-            <Link
-              href="/shop/payments"
-              className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white"
-            >
-              Cancel
-            </Link>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--clr-border)' }}>
+            <Link href="/shop/payments" className="btn btn-ghost">Cancel</Link>
             <button
+              id="btn-submit-payment"
               type="submit"
+              className="btn btn-primary"
               disabled={createPaymentMutation.isPending || amount <= 0}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-950 rounded-xl shadow-lg shadow-emerald-600/30 transition-all"
             >
               {createPaymentMutation.isPending ? 'Processing...' : 'Record Payment (₹)'}
             </button>

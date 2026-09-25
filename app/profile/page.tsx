@@ -18,7 +18,12 @@ export default function ProfilePage() {
   const changePasswordMutation = useChangePassword();
 
   const [editForm, setEditForm] = useState({ name: '', phone: '' });
-  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [passwordError, setPasswordError] = useState('');
 
   const openEditModal = () => {
     if (profile) {
@@ -36,162 +41,269 @@ export default function ProfilePage() {
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setPasswordError('');
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      alert("New password and confirm password do not match");
+      setPasswordError(t('auth.passwordMismatch'));
       return;
     }
-    changePasswordMutation.mutate({
-      currentPassword: passwordForm.currentPassword,
-      newPassword: passwordForm.newPassword
-    }, {
-      onSuccess: () => {
-        setIsPasswordModalOpen(false);
-        setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    changePasswordMutation.mutate(
+      {
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
       },
-    });
+      {
+        onSuccess: () => {
+          setIsPasswordModalOpen(false);
+          setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        },
+      }
+    );
   };
 
-  if (isLoading) return <div className="p-8 text-center text-[var(--clr-text-muted)] flex flex-col items-center justify-center min-h-[50vh]"><div className="spinner mb-4"></div>Loading profile...</div>;
-  if (isError || !profile) return <div className="p-8 text-center text-red-500">Failed to load profile</div>;
+  const avatarLetter = profile?.name?.charAt(0).toUpperCase() || 'U';
+
+  if (isLoading)
+    return (
+      <RoleGuard>
+        <div className="profile-loading">
+          <div className="spinner" />
+          <span>{t('profile.loadingProfile')}</span>
+        </div>
+      </RoleGuard>
+    );
+
+  if (isError || !profile)
+    return (
+      <RoleGuard>
+        <div className="profile-error">{t('profile.failedToLoad')}</div>
+      </RoleGuard>
+    );
 
   return (
     <RoleGuard>
-      <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+      <div className="profile-page">
+
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="profile-page-header">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--clr-text-primary)] tracking-tight">{t('profile.title')}</h1>
-            <p className="text-[var(--clr-text-secondary)] mt-1">{t('profile.subtitle')}</p>
+            <h1 className="profile-page-title">{t('profile.title')}</h1>
+            <p className="profile-page-sub">{t('profile.subtitle')}</p>
           </div>
         </div>
 
         {/* Profile Card */}
-        <div className="card overflow-hidden">
-          {/* Header Section */}
-          <div className="p-6 sm:p-8 flex flex-col md:flex-row items-center md:items-start gap-6 relative bg-[var(--clr-bg-card)]">
+        <div className="profile-card">
+
+          {/* Hero Section */}
+          <div className="profile-hero">
             {/* Avatar */}
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[var(--clr-accent)] flex items-center justify-center text-4xl font-bold text-white shadow-md shrink-0 border-4 border-[var(--clr-bg-surface)] z-10">
-              {profile.name?.charAt(0).toUpperCase() || 'U'}
+            <div className="profile-avatar-wrap">
+              <div className="profile-avatar">{avatarLetter}</div>
             </div>
-            
+
             {/* User Info */}
-            <div className="flex-1 text-center md:text-left z-10 w-full">
-              <h2 className="text-2xl sm:text-3xl font-bold text-[var(--clr-text-primary)] tracking-tight">
-                {profile.name}
-              </h2>
-              <p className="text-[var(--clr-text-secondary)] text-sm sm:text-base mt-1">
-                {profile.email}
-              </p>
-              
-              <div className="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-3">
-                <span className="badge badge-accent px-3 py-1.5 text-[11px] sm:text-xs">
-                  <Shield size={14} /> {profile.role}
+            <div className="profile-hero-info">
+              <h2 className="profile-name">{profile.name}</h2>
+              <p className="profile-email">{profile.email}</p>
+
+              <div className="profile-badges">
+                <span className="badge badge-accent profile-badge">
+                  <Shield size={12} />
+                  {profile.role}
                 </span>
                 {profile.employeeCode && (
-                  <span className="badge badge-neutral px-3 py-1.5 text-[11px] sm:text-xs">
+                  <span className="badge badge-neutral profile-badge">
                     ID: {profile.employeeCode}
                   </span>
                 )}
-                <span className={`badge px-3 py-1.5 text-[11px] sm:text-xs ${profile.isActive ? 'badge-success' : 'badge-danger'}`}>
-                  <Activity size={14} /> {profile.isActive ? 'Active' : 'Inactive'}
+                <span
+                  className={`badge profile-badge ${
+                    profile.isActive ? 'badge-success' : 'badge-danger'
+                  }`}
+                >
+                  <Activity size={12} />
+                  {profile.isActive ? t('profile.active') : t('profile.inactive')}
                 </span>
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex flex-row md:flex-col gap-3 w-full md:w-auto mt-2 md:mt-0 z-10 shrink-0">
-              <button 
-                onClick={openEditModal} 
-                className="btn btn-primary flex-1 md:flex-none flex items-center justify-center gap-2 py-2.5"
+            <div className="profile-hero-actions">
+              <button
+                onClick={openEditModal}
+                className="btn btn-primary profile-action-btn"
+                id="btn-edit-profile"
               >
-                <Edit2 size={16} /> 
-                <span className="hidden sm:inline">{t('profile.editProfile')}</span>
-                <span className="sm:hidden">Edit</span>
+                <Edit2 size={15} />
+                <span>{t('profile.editProfile')}</span>
               </button>
-              <button 
-                onClick={() => setIsPasswordModalOpen(true)} 
-                className="btn btn-ghost flex-1 md:flex-none flex items-center justify-center gap-2 py-2.5"
+              <button
+                onClick={() => setIsPasswordModalOpen(true)}
+                className="btn btn-ghost profile-action-btn"
+                id="btn-change-password"
               >
-                <Key size={16} /> 
-                <span className="hidden sm:inline">{t('profile.changePassword')}</span>
-                <span className="sm:hidden">Password</span>
+                <Key size={15} />
+                <span>{t('profile.changePassword')}</span>
               </button>
             </div>
           </div>
-          
-          <hr className="border-[var(--clr-border)] m-0" />
 
-          {/* Details Area */}
-          <div className="p-6 sm:p-8 bg-[var(--clr-bg-base)]">
-            <h3 className="text-lg font-semibold text-[var(--clr-text-primary)] mb-6 flex items-center gap-2">
-               <User size={18} className="text-[var(--clr-accent)]" /> {t('profile.personalInfo')}
+          <div className="profile-divider" />
+
+          {/* Personal Info Grid */}
+          <div className="profile-info-section">
+            <h3 className="profile-section-title">
+              <User size={16} className="profile-section-icon" />
+              {t('profile.personalInfo')}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+
+            <div className="profile-info-grid">
               {/* Full Name */}
-              <div className="bg-[var(--clr-bg-card)] p-4 sm:p-5 rounded-xl border border-[var(--clr-border)] flex items-start gap-4 hover:border-[var(--clr-border-hover)] transition-colors">
-                <div className="w-10 h-10 rounded-lg bg-[var(--clr-accent-glow)] text-[var(--clr-accent)] flex items-center justify-center shrink-0">
-                  <User size={20} />
+              <div className="profile-info-card">
+                <div className="profile-info-icon">
+                  <User size={18} />
                 </div>
-                <div className="overflow-hidden">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--clr-text-muted)] mb-1">{t('profile.fullName')}</div>
-                  <div className="font-medium text-[var(--clr-text-primary)] truncate text-sm sm:text-base">{profile.name}</div>
+                <div className="profile-info-content">
+                  <span className="profile-info-label">{t('profile.fullName')}</span>
+                  <span className="profile-info-value">{profile.name}</span>
                 </div>
               </div>
-              
+
               {/* Email */}
-              <div className="bg-[var(--clr-bg-card)] p-4 sm:p-5 rounded-xl border border-[var(--clr-border)] flex items-start gap-4 hover:border-[var(--clr-border-hover)] transition-colors">
-                <div className="w-10 h-10 rounded-lg bg-[var(--clr-accent-glow)] text-[var(--clr-accent)] flex items-center justify-center shrink-0">
-                  <Mail size={20} />
+              <div className="profile-info-card">
+                <div className="profile-info-icon">
+                  <Mail size={18} />
                 </div>
-                <div className="overflow-hidden">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--clr-text-muted)] mb-1">{t('auth.email')}</div>
-                  <div className="font-medium text-[var(--clr-text-primary)] truncate text-sm sm:text-base">{profile.email}</div>
+                <div className="profile-info-content">
+                  <span className="profile-info-label">{t('auth.email')}</span>
+                  <span className="profile-info-value profile-info-value--truncate">
+                    {profile.email}
+                  </span>
                 </div>
               </div>
 
               {/* Mobile */}
-              <div className="bg-[var(--clr-bg-card)] p-4 sm:p-5 rounded-xl border border-[var(--clr-border)] flex items-start gap-4 hover:border-[var(--clr-border-hover)] transition-colors">
-                <div className="w-10 h-10 rounded-lg bg-[var(--clr-accent-glow)] text-[var(--clr-accent)] flex items-center justify-center shrink-0">
-                  <Phone size={20} />
+              <div className="profile-info-card">
+                <div className="profile-info-icon">
+                  <Phone size={18} />
                 </div>
-                <div className="overflow-hidden">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--clr-text-muted)] mb-1">{t('profile.mobile')}</div>
-                  <div className="font-medium text-[var(--clr-text-primary)] truncate text-sm sm:text-base">{profile.phone || 'Not provided'}</div>
+                <div className="profile-info-content">
+                  <span className="profile-info-label">{t('profile.mobile')}</span>
+                  <span className="profile-info-value">
+                    {profile.phone || t('profile.notProvided')}
+                  </span>
                 </div>
               </div>
+
+              {/* Role */}
+              <div className="profile-info-card">
+                <div className="profile-info-icon">
+                  <Shield size={18} />
+                </div>
+                <div className="profile-info-content">
+                  <span className="profile-info-label">{t('profile.role')}</span>
+                  <span className="profile-info-value">{profile.role}</span>
+                </div>
+              </div>
+
+              {/* Status */}
+              <div className="profile-info-card">
+                <div className="profile-info-icon">
+                  <Activity size={18} />
+                </div>
+                <div className="profile-info-content">
+                  <span className="profile-info-label">{t('profile.status')}</span>
+                  <span
+                    className={`profile-info-value profile-status ${
+                      profile.isActive ? 'profile-status--active' : 'profile-status--inactive'
+                    }`}
+                  >
+                    {profile.isActive ? t('profile.active') : t('profile.inactive')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Employee ID */}
+              {profile.employeeCode && (
+                <div className="profile-info-card">
+                  <div className="profile-info-icon">
+                    <User size={18} />
+                  </div>
+                  <div className="profile-info-content">
+                    <span className="profile-info-label">{t('profile.employeeId')}</span>
+                    <span className="profile-info-value">{profile.employeeCode}</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Edit Profile Modal */}
+      {/* ===========================
+          EDIT PROFILE MODAL
+      =========================== */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-[var(--clr-bg-card)] border border-[var(--clr-border)] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-5 sm:p-6 border-b border-[var(--clr-border)] flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[var(--clr-text-primary)]">{t('profile.editProfile')}</h3>
-              <button onClick={() => setIsEditModalOpen(false)} className="text-[var(--clr-text-muted)] hover:text-[var(--clr-text-primary)] transition-colors p-1" aria-label="Close">
-                <X size={20} />
+        <div
+          className="profile-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsEditModalOpen(false);
+          }}
+        >
+          <div className="profile-modal">
+            <div className="profile-modal-header">
+              <h3 className="profile-modal-title">{t('profile.editProfile')}</h3>
+              <button
+                onClick={() => setIsEditModalOpen(false)}
+                className="profile-modal-close"
+                aria-label="Close"
+              >
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleEditSubmit} className="p-5 sm:p-6 space-y-5">
+            <form onSubmit={handleEditSubmit} className="profile-modal-body">
               <div className="form-group">
                 <label className="form-label">{t('profile.fullName')}</label>
-                <input type="text" required className="input" value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} placeholder="John Doe" />
+                <input
+                  type="text"
+                  required
+                  className="input"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  placeholder="John Doe"
+                />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('profile.mobile')}</label>
-                <input type="tel" className="input" value={editForm.phone} onChange={e => setEditForm({ ...editForm, phone: e.target.value })} placeholder="+1 (555) 000-0000" />
+                <input
+                  type="tel"
+                  className="input"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  placeholder="+91 98765 43210"
+                />
               </div>
-              <div className="pt-2 flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
-                <button type="button" onClick={() => setIsEditModalOpen(false)} className="btn btn-ghost w-full sm:w-auto">Cancel</button>
-                <button type="submit" disabled={updateProfileMutation.isPending} className="btn btn-primary w-full sm:w-auto">
+              <div className="profile-modal-actions">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="btn btn-ghost"
+                >
+                  {t('profile.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={updateProfileMutation.isPending}
+                  className="btn btn-primary"
+                >
                   {updateProfileMutation.isPending ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Saving...
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span className="modal-spinner" />
+                      {t('profile.saving')}
                     </span>
-                  ) : 'Save Changes'}
+                  ) : (
+                    t('profile.saveChanges')
+                  )}
                 </button>
               </div>
             </form>
@@ -199,44 +311,531 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* Change Password Modal */}
+      {/* ===========================
+          CHANGE PASSWORD MODAL
+      =========================== */}
       {isPasswordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-[var(--clr-bg-card)] border border-[var(--clr-border)] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-5 sm:p-6 border-b border-[var(--clr-border)] flex items-center justify-between">
-              <h3 className="text-lg font-bold text-[var(--clr-text-primary)]">{t('profile.changePassword')}</h3>
-              <button onClick={() => setIsPasswordModalOpen(false)} className="text-[var(--clr-text-muted)] hover:text-[var(--clr-text-primary)] transition-colors p-1" aria-label="Close">
-                <X size={20} />
+        <div
+          className="profile-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsPasswordModalOpen(false);
+          }}
+        >
+          <div className="profile-modal">
+            <div className="profile-modal-header">
+              <h3 className="profile-modal-title">{t('profile.changePassword')}</h3>
+              <button
+                onClick={() => setIsPasswordModalOpen(false)}
+                className="profile-modal-close"
+                aria-label="Close"
+              >
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handlePasswordSubmit} className="p-5 sm:p-6 space-y-5">
+            <form onSubmit={handlePasswordSubmit} className="profile-modal-body">
+              {passwordError && (
+                <div className="profile-modal-error">
+                  <span>⚠</span> {passwordError}
+                </div>
+              )}
               <div className="form-group">
                 <label className="form-label">{t('auth.currentPassword')}</label>
-                <input type="password" required className="input font-mono tracking-wider" value={passwordForm.currentPassword} onChange={e => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} placeholder="••••••••" />
+                <input
+                  type="password"
+                  required
+                  className="input"
+                  style={{ fontFamily: 'monospace', letterSpacing: '0.12em' }}
+                  value={passwordForm.currentPassword}
+                  onChange={(e) =>
+                    setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
+                  }
+                  placeholder="••••••••"
+                />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('auth.newPassword')}</label>
-                <input type="password" required className="input font-mono tracking-wider" value={passwordForm.newPassword} onChange={e => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} placeholder="••••••••" />
+                <input
+                  type="password"
+                  required
+                  className="input"
+                  style={{ fontFamily: 'monospace', letterSpacing: '0.12em' }}
+                  value={passwordForm.newPassword}
+                  onChange={(e) =>
+                    setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+                  }
+                  placeholder="••••••••"
+                />
               </div>
               <div className="form-group">
-                <label className="form-label">Confirm New Password</label>
-                <input type="password" required className="input font-mono tracking-wider" value={passwordForm.confirmPassword} onChange={e => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })} placeholder="••••••••" />
+                <label className="form-label">{t('auth.confirmNewPassword')}</label>
+                <input
+                  type="password"
+                  required
+                  className="input"
+                  style={{ fontFamily: 'monospace', letterSpacing: '0.12em' }}
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) =>
+                    setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+                  }
+                  placeholder="••••••••"
+                />
               </div>
-              <div className="pt-2 flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
-                <button type="button" onClick={() => setIsPasswordModalOpen(false)} className="btn btn-ghost w-full sm:w-auto">Cancel</button>
-                <button type="submit" disabled={changePasswordMutation.isPending} className="btn btn-primary w-full sm:w-auto">
+              <div className="profile-modal-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPasswordModalOpen(false);
+                    setPasswordError('');
+                  }}
+                  className="btn btn-ghost"
+                >
+                  {t('profile.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={changePasswordMutation.isPending}
+                  className="btn btn-primary"
+                >
                   {changePasswordMutation.isPending ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Updating...
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span className="modal-spinner" />
+                      {t('profile.updating')}
                     </span>
-                  ) : 'Update Password'}
+                  ) : (
+                    t('profile.updatePassword')
+                  )}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      <style jsx>{`
+        /* ===========================
+           PAGE LAYOUT
+        =========================== */
+        .profile-page {
+          max-width: 860px;
+          margin: 0 auto;
+          padding: 1.5rem 1rem 3rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+        }
+
+        .profile-loading,
+        .profile-error {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 1rem;
+          min-height: 50vh;
+          color: var(--clr-text-muted);
+          font-size: 0.9rem;
+        }
+
+        .profile-error {
+          color: var(--clr-danger);
+        }
+
+        /* ===========================
+           PAGE HEADER
+        =========================== */
+        .profile-page-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .profile-page-title {
+          font-size: 1.375rem;
+          font-weight: 800;
+          color: var(--clr-text-primary);
+          letter-spacing: -0.015em;
+        }
+
+        .profile-page-sub {
+          font-size: 0.8125rem;
+          color: var(--clr-text-secondary);
+          margin-top: 0.25rem;
+        }
+
+        /* ===========================
+           PROFILE CARD
+        =========================== */
+        .profile-card {
+          background: var(--clr-bg-card);
+          border: 1px solid var(--clr-border);
+          border-radius: 18px;
+          box-shadow: var(--shadow-card);
+          overflow: hidden;
+        }
+
+        /* ===========================
+           HERO
+        =========================== */
+        .profile-hero {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 1.5rem;
+          padding: 2rem;
+          flex-wrap: wrap;
+        }
+
+        .profile-avatar-wrap {
+          flex-shrink: 0;
+        }
+
+        .profile-avatar {
+          width: 88px;
+          height: 88px;
+          border-radius: 50%;
+          background: var(--clr-accent);
+          color: #fff;
+          font-size: 2rem;
+          font-weight: 800;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 3px solid var(--clr-bg-surface);
+          box-shadow: 0 0 0 1px var(--clr-border);
+          flex-shrink: 0;
+        }
+
+        .profile-hero-info {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .profile-name {
+          font-size: 1.5rem;
+          font-weight: 800;
+          color: var(--clr-text-primary);
+          letter-spacing: -0.015em;
+          line-height: 1.2;
+          word-break: break-word;
+        }
+
+        .profile-email {
+          font-size: 0.875rem;
+          color: var(--clr-text-secondary);
+          margin-top: 0.25rem;
+          word-break: break-word;
+        }
+
+        .profile-badges {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          margin-top: 0.875rem;
+        }
+
+        .profile-badge {
+          padding: 0.3rem 0.75rem;
+          font-size: 0.6875rem;
+        }
+
+        .profile-hero-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 0.625rem;
+          flex-shrink: 0;
+        }
+
+        .profile-action-btn {
+          width: 100%;
+          justify-content: center;
+          gap: 0.5rem;
+          padding: 0.625rem 1.25rem;
+          min-width: 160px;
+        }
+
+        .profile-divider {
+          border: none;
+          border-top: 1px solid var(--clr-border);
+        }
+
+        /* ===========================
+           INFO SECTION
+        =========================== */
+        .profile-info-section {
+          padding: 1.75rem 2rem;
+          background: var(--clr-bg-base);
+        }
+
+        .profile-section-title {
+          font-size: 0.9375rem;
+          font-weight: 700;
+          color: var(--clr-text-primary);
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin-bottom: 1.25rem;
+        }
+
+        .profile-section-icon {
+          color: var(--clr-accent);
+        }
+
+        .profile-info-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+          gap: 1rem;
+        }
+
+        .profile-info-card {
+          background: var(--clr-bg-card);
+          border: 1px solid var(--clr-border);
+          border-radius: 12px;
+          padding: 1rem;
+          display: flex;
+          align-items: flex-start;
+          gap: 0.875rem;
+          transition: border-color 150ms ease;
+        }
+        .profile-info-card:hover {
+          border-color: var(--clr-border-hover);
+        }
+
+        .profile-info-icon {
+          width: 36px;
+          height: 36px;
+          border-radius: 9px;
+          background: var(--clr-accent-glow);
+          color: var(--clr-accent);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .profile-info-content {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          min-width: 0;
+          flex: 1;
+        }
+
+        .profile-info-label {
+          font-size: 0.625rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--clr-text-muted);
+        }
+
+        .profile-info-value {
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: var(--clr-text-primary);
+          word-break: break-word;
+        }
+
+        .profile-info-value--truncate {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .profile-status {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.375rem;
+        }
+
+        .profile-status--active {
+          color: var(--clr-success);
+        }
+
+        .profile-status--inactive {
+          color: var(--clr-danger);
+        }
+
+        /* ===========================
+           MODALS
+        =========================== */
+        .profile-modal-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 50;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(0, 0, 0, 0.55);
+          backdrop-filter: blur(4px);
+          padding: 1rem;
+          animation: fadeIn 200ms ease;
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to   { opacity: 1; }
+        }
+
+        .profile-modal {
+          background: var(--clr-bg-card);
+          border: 1px solid var(--clr-border);
+          border-radius: 18px;
+          width: 100%;
+          max-width: 430px;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+          overflow: hidden;
+          animation: slideUp 220ms ease;
+        }
+
+        @keyframes slideUp {
+          from { transform: translateY(16px); opacity: 0; }
+          to   { transform: translateY(0); opacity: 1; }
+        }
+
+        .profile-modal-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 1.25rem 1.5rem;
+          border-bottom: 1px solid var(--clr-border);
+        }
+
+        .profile-modal-title {
+          font-size: 1rem;
+          font-weight: 700;
+          color: var(--clr-text-primary);
+        }
+
+        .profile-modal-close {
+          background: none;
+          border: none;
+          cursor: pointer;
+          color: var(--clr-text-muted);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0.25rem;
+          border-radius: 6px;
+          transition: color 150ms ease;
+          outline: none;
+        }
+        .profile-modal-close:hover {
+          color: var(--clr-text-primary);
+        }
+        .profile-modal-close:focus-visible {
+          box-shadow: 0 0 0 2px var(--clr-accent);
+        }
+
+        .profile-modal-body {
+          padding: 1.5rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1.125rem;
+        }
+
+        .profile-modal-error {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.75rem 1rem;
+          background: rgba(220, 38, 38, 0.08);
+          border: 1px solid rgba(220, 38, 38, 0.2);
+          border-radius: 8px;
+          color: var(--clr-danger);
+          font-size: 0.8125rem;
+          font-weight: 500;
+        }
+
+        .profile-modal-actions {
+          display: flex;
+          gap: 0.75rem;
+          justify-content: flex-end;
+          padding-top: 0.25rem;
+          flex-wrap: wrap;
+        }
+
+        .profile-modal-actions .btn {
+          flex: 1;
+          min-width: 100px;
+          justify-content: center;
+        }
+
+        .modal-spinner {
+          width: 14px;
+          height: 14px;
+          border: 2px solid rgba(255,255,255,0.35);
+          border-top-color: #fff;
+          border-radius: 50%;
+          animation: spin 0.65s linear infinite;
+          display: inline-block;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
+        /* ===========================
+           RESPONSIVE
+        =========================== */
+        @media (max-width: 640px) {
+          .profile-page {
+            padding: 1rem 0.75rem 2.5rem;
+          }
+
+          .profile-hero {
+            padding: 1.5rem 1.25rem;
+            flex-direction: column;
+            align-items: flex-start;
+          }
+
+          .profile-avatar {
+            width: 72px;
+            height: 72px;
+            font-size: 1.75rem;
+          }
+
+          .profile-name {
+            font-size: 1.25rem;
+          }
+
+          .profile-hero-actions {
+            flex-direction: row;
+            width: 100%;
+          }
+
+          .profile-action-btn {
+            flex: 1;
+            min-width: 0;
+          }
+
+          .profile-info-section {
+            padding: 1.25rem 1.25rem;
+          }
+
+          .profile-info-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .profile-modal-actions {
+            flex-direction: column-reverse;
+          }
+
+          .profile-modal-actions .btn {
+            width: 100%;
+          }
+        }
+
+        @media (max-width: 400px) {
+          .profile-hero {
+            padding: 1.25rem 1rem;
+          }
+
+          .profile-info-section {
+            padding: 1.125rem 1rem;
+          }
+        }
+      `}</style>
     </RoleGuard>
   );
 }

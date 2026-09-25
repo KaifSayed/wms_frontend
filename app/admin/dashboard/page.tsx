@@ -5,10 +5,10 @@ import { useTranslation } from '../../../hooks/useTranslation';
 import Link from 'next/link';
 
 const quickLinks = [
-  { href: '/admin/users', label: 'Manage Users', icon: '👥', sub: 'Add, edit, deactivate users', color: '#6366f1' },
-  { href: '/admin/roles', label: 'Roles & Permissions', icon: '🛡️', sub: 'Configure access matrix', color: '#8b5cf6' },
+  { href: '/warehouse/dashboard', label: 'Warehouse Hub', icon: '📦', sub: 'Inventory & stock operations', color: '#10b981' },
+  { href: '/shop/dashboard', label: 'Shops Hub', icon: '🛍️', sub: 'Dispatches & payment collections', color: '#3b82f6' },
+  { href: '/clients', label: 'Clients Directory', icon: '👥', sub: 'Shop owner profiles & ledgers', color: '#8b5cf6' },
   { href: '/admin/settings', label: 'System Settings', icon: '⚙️', sub: 'Business name, thresholds', color: '#06b6d4' },
-  { href: '/admin/audit-log', label: 'Audit Log', icon: '📋', sub: 'Track all sensitive actions', color: '#f59e0b' },
 ];
 
 export default function AdminDashboardPage() {

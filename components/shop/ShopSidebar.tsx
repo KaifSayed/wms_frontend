@@ -1,3 +1,5 @@
+'use client';
+
 import SidebarBase from '../shared/SidebarBase';
 
 const SHOP_NAV = [

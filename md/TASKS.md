@@ -3,7 +3,7 @@
 
 **Document Type:** Living task list — updated by AI agents and developers
 **Status Legend:** [ ] Not started | [/] In Progress | [x] Complete | [-] Blocked | [~] Deferred
-**Last Updated:** 2026-09-23
+**Last Updated:** 2026-09-25
 
 ---
 
@@ -255,7 +255,65 @@
 
 ---
 
+## Post-Phase 1 — UI Polish & Reference-Driven Redesigns
+
+- [x] Redesign Warehouse Products page (`app/warehouse/products/page.tsx`) to match reference wireframe:
+  - [x] Replace card grid with professional data table (ID, Name, Category, Type, Price, Sets, View)
+  - [x] Add prominent inventory count badge in page header
+  - [x] Add search bar with clear button
+  - [x] Add compact category pill tabs + season dropdown filter
+  - [x] Redesign Add Product modal with piece-type toggle and ₹ prefix price inputs
+  - [x] Full light/dark mode support via CSS design system variables
+  - [x] Responsive layout: search stacks on mobile, table scrolls horizontally
+  - [x] TypeScript: 0 errors
+- [x] Overhaul complete Warehouse Management Workspace (`/warehouse/*`):
+  - [x] Stock Overview (`app/warehouse/stock/page.tsx`): 4 KPI cards (Package, TrendingUp, TrendingDown, AlertTriangle), filter tabs (All/InStock/LowStock), theme-aware stock chips, design tokens.
+  - [x] Dispatches List (`app/warehouse/dispatches/page.tsx`): Status tabs (All/Pending/Partial/Paid/Overdue), search with clear button, theme-aware status badges, print icon.
+  - [x] New Dispatch Order (`app/warehouse/dispatches/new/page.tsx`): Clean card sections, inline error banner, stock-insufficient inline warnings, grand total footer bar.
+  - [x] Dispatch Detail & Slip (`app/warehouse/dispatches/[id]/page.tsx`): Design-token breadcrumb, status selector, and print button; 100% authentic printable challan slip card.
+  - [x] Product Detail (`app/warehouse/products/[id]/page.tsx`): KPI tiles, set breakdown tags, specs grid, loading & not-found states.
+  - [x] Receive Goods Modal (`components/warehouse/ReceiveGoodsModal.tsx`): Design-token modal dialog, input classes, validation banner, loading spinner.
+  - [x] Stock Badge (`components/warehouse/StockBadge.tsx`): Refactored with high-contrast theme-aware styling.
+  - [x] Full TypeScript verification: 0 errors across the entire codebase.
+- [x] Streamline Admin Workspace (`/admin/*`):
+  - [x] Remove User Management, Roles & Permissions, and Audit Log from AdminSidebar navigation
+  - [x] Remove User Management, Roles & Permissions, and Audit Log quick cards from Admin Dashboard (`app/admin/dashboard/page.tsx`)
+  - [x] Update main dashboard Admin link to point directly to Settings (`/admin/settings`)
+  - [x] Delete obsolete route directories (`app/admin/users`, `app/admin/roles`, `app/admin/audit-log`)
+  - [x] Clean `hooks/useAdmin.ts` to retain only active `SystemSettings` hooks and types
+  - [x] Verified zero broken imports or navigation links with 0 TypeScript errors
+- [x] Admin Hub Sidebar Navigation Verification & Cache Flush:
+  - [x] Traced component hierarchy: `app/admin/layout.tsx` -> `components/admin/AdminSidebar.tsx` -> `components/shared/SidebarBase.tsx`
+  - [x] Set explicit client-component boundary with `'use client';` on AdminSidebar and AdminLayout
+  - [x] Verified 5 Management items: Dashboard, Warehouse, Shops, Clients, Settings
+  - [x] Flushed Next.js Turbopack `.next` cache and restarted dev server freshly
+  - [x] Verified SSR rendered HTML at `/admin/dashboard` visibly renders all 5 links
+  - [x] Verified HTTP 200 OK across `/admin/dashboard`, `/warehouse/dashboard`, `/shop/dashboard`, `/clients`, `/admin/settings`
+- [x] Backend Feature Cleanup (`wms_backend`):
+  - [x] Remove User Management CRUD routes and handlers (`GET /users`, `GET /users/:id`, `POST /users`, `PUT /users/:id`) while keeping `User` model, auth service, and `/users/me` profile endpoints
+  - [x] Remove Role Management CRUD routes and handlers (`GET /roles`, `PUT /roles`) while keeping `RolePermission` model and `GET /roles/my-permissions` for login auth flow
+  - [x] Delete `auditLog` module, route mount, and unused audit middleware completely
+  - [x] Verify backend server, login, JWT authentication, protected routes, and 404 responses for deleted endpoints
+- [x] Design System Overhaul: Shops, Clients, and Accounts Workspaces:
+  - [x] `app/clients/layout.tsx` — Created new layout with TopNav and max-w-7xl container using CSS design system tokens
+  - [x] `app/clients/page.tsx` — Refactored to KPI cards, .card grid, .badge credit scores, .input search, .btn/.form-group modal
+  - [x] `app/clients/[id]/page.tsx` — Refactored to design system: profile card, financial metrics strip, unified ledger table
+  - [x] `app/shop/dispatches/page.tsx` — Status tabs, search, professional table using .card and .badge classes
+  - [x] `app/shop/payments/page.tsx` — Method filter tabs, total KPI, payments table with design tokens
+  - [x] `app/shop/payments/new/page.tsx` — Record Payment form with .form-group/.form-label/.input/.btn/.card classes
+  - [x] `app/shop/dashboard/page.tsx` — Upgraded to real live data KPIs (outstanding, pending/overdue/paid counts, recent payments)
+  - [x] `app/accounts/credit/page.tsx` — Credit records table with design tokens, eligibility calculator modal
+  - [x] `app/accounts/credit/[id]/page.tsx` — Credit detail with breadcrumb, financials strip, EligibilityScoreDisplay
+  - [x] `app/accounts/expenses/page.tsx` — KPI cards, category tabs, expenses table with approval actions
+  - [x] `app/accounts/dashboard/page.tsx` — Upgraded to real live data KPIs (collected, outstanding, pending expenses, blocked clients)
+  - [x] `app/accounts/reports/page.tsx` — Professional card links replacing raw Tailwind button links
+  - [x] `app/globals.css` — Added `.table-row-hover` and `.btn-link` CSS utility classes
+  - [x] TypeScript: `tsc --noEmit` exits code 0, zero errors across all files
+
+---
+
 ## Phase 2 Tasks (Reserved — Do NOT Start)
+
 
 - [ ] Karigar module (workers/tailors)
 - [ ] Master module (cutting master)
@@ -271,7 +329,7 @@
 
 | Status | Count |
 |--------|-------|
-| Completed [x] | 77 |
+| Completed [x] | 220 |
 | In Progress [/] | 0 |
 | Not Started [ ] | 0 (Phase 1) / 7 (Phase 2 Reserved) |
 | Blocked [-] | 0 |
@@ -280,4 +338,4 @@
 ---
 
 *Maintained By: AI Agents + Lead Developer*
-*Last Modified: 2026-09-23*
+*Last Modified: 2026-09-25*

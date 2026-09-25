@@ -317,14 +317,14 @@ export default function GlobalDashboardPage() {
             </Link>
 
             <Link
-              href="/admin/users"
+              href="/admin/settings"
               className="p-3 rounded-xl bg-slate-900/80 hover:bg-purple-900/30 border border-slate-800 hover:border-purple-600/50 transition-all text-center group"
             >
               <span className="text-xl block mb-1">⚙️</span>
               <span className="text-xs font-semibold text-slate-200 group-hover:text-white block">
                 Admin
               </span>
-              <span className="text-[10px] text-slate-500">Users & Roles</span>
+              <span className="text-[10px] text-slate-500">Settings & System</span>
             </Link>
           </div>
         </div>

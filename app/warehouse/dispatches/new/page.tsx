@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Plus, Trash2, AlertCircle } from 'lucide-react';
 import { useGetClients } from '../../../../hooks/useClients';
 import { useGetProducts } from '../../../../hooks/useProducts';
 import { useGetStock } from '../../../../hooks/useWarehouseStock';
@@ -17,22 +18,21 @@ interface FormItem {
 
 export default function NewDispatchPage() {
   const router = useRouter();
-  const { data: clients = [] } = useGetClients();
+  const { data: clients  = [] } = useGetClients();
   const { data: products = [] } = useGetProducts();
   const { data: stockItems = [] } = useGetStock();
 
-  const [clientId, setClientId] = useState('');
-  const [paymentType, setPaymentType] = useState('Credit');
-  const [notes, setNotes] = useState('');
-
-  // Multi-item rows
+  const [clientId,     setClientId]     = useState('');
+  const [paymentType,  setPaymentType]  = useState('Credit');
+  const [notes,        setNotes]        = useState('');
+  const [formError,    setFormError]    = useState('');
   const [items, setItems] = useState<FormItem[]>([
     { productId: '', quantitySets: 10, pricePerSet: 0 },
   ]);
 
   const createDispatchMutation = useCreateDispatch();
 
-  // Stock lookup map
+  /* Stock lookup */
   const stockMap = React.useMemo(() => {
     const map: Record<string, number> = {};
     stockItems.forEach((s) => {
@@ -47,15 +47,11 @@ export default function NewDispatchPage() {
   const handleProductChange = (index: number, pId: string) => {
     const prod = products.find((p) => p._id === pId);
     const newItems = [...items];
-    newItems[index] = {
-      ...newItems[index],
-      productId: pId,
-      pricePerSet: prod?.wholesalePrice || 0,
-    };
+    newItems[index] = { ...newItems[index], productId: pId, pricePerSet: prod?.wholesalePrice || 0 };
     setItems(newItems);
   };
 
-  const handleQuantityChange = (index: number, qty: number) => {
+  const handleQtyChange = (index: number, qty: number) => {
     const newItems = [...items];
     newItems[index].quantitySets = qty;
     setItems(newItems);
@@ -67,41 +63,24 @@ export default function NewDispatchPage() {
     setItems(newItems);
   };
 
-  const addItemRow = () => {
-    setItems([...items, { productId: '', quantitySets: 10, pricePerSet: 0 }]);
-  };
+  const addItemRow    = () => setItems([...items, { productId: '', quantitySets: 10, pricePerSet: 0 }]);
+  const removeItemRow = (index: number) => { if (items.length > 1) setItems(items.filter((_, i) => i !== index)); };
 
-  const removeItemRow = (index: number) => {
-    if (items.length <= 1) return;
-    setItems(items.filter((_, i) => i !== index));
-  };
-
-  const grandTotal = items.reduce(
-    (acc, curr) => acc + (curr.quantitySets || 0) * (curr.pricePerSet || 0),
-    0
-  );
+  const grandTotal = items.reduce((a, c) => a + (c.quantitySets || 0) * (c.pricePerSet || 0), 0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientId) {
-      alert('Please select a destination client.');
-      return;
-    }
+    setFormError('');
 
+    if (!clientId) { setFormError('Please select a destination client.'); return; }
     const validItems = items.filter((item) => item.productId && item.quantitySets > 0);
-    if (validItems.length === 0) {
-      alert('Please select at least one valid product line.');
-      return;
-    }
+    if (validItems.length === 0) { setFormError('Please add at least one product line.'); return; }
 
-    // Check stock availability
     for (const item of validItems) {
       const avail = stockMap[item.productId] ?? 0;
       if (item.quantitySets > avail) {
         const prod = products.find((p) => p._id === item.productId);
-        alert(
-          `Insufficient stock for ${prod?.name}. Requested: ${item.quantitySets} sets, Available: ${avail} sets.`
-        );
+        setFormError(`Insufficient stock for "${prod?.name}". Requested: ${item.quantitySets}, Available: ${avail} sets.`);
         return;
       }
     }
@@ -110,9 +89,9 @@ export default function NewDispatchPage() {
       client: clientId,
       items: validItems.map((item) => ({
         product: item.productId,
-        quantitySets: Number(item.quantitySets),
-        pricePerSet: Number(item.pricePerSet),
-        totalAmount: Number(item.quantitySets) * Number(item.pricePerSet),
+        quantitySets:  Number(item.quantitySets),
+        pricePerSet:   Number(item.pricePerSet),
+        totalAmount:   Number(item.quantitySets) * Number(item.pricePerSet),
       })),
       paymentType,
       notes,
@@ -123,38 +102,43 @@ export default function NewDispatchPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="nd-page">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/warehouse/dispatches" className="hover:text-white">
-          Dispatches
-        </Link>
-        <span>/</span>
-        <span className="text-white">New Dispatch</span>
+      <nav className="nd-breadcrumb">
+        <Link href="/warehouse/dispatches" className="nd-bc-link">Dispatches</Link>
+        <span className="nd-bc-sep">/</span>
+        <span className="nd-bc-current">New Dispatch</span>
+      </nav>
+
+      {/* Page title */}
+      <div className="nd-page-header">
+        <h1 className="nd-title">Create New Dispatch</h1>
+        <p className="nd-subtitle">Deduct bundle sets from inventory and record client delivery challan.</p>
       </div>
 
-      <div className="bg-slate-900/80 rounded-2xl p-6 border border-slate-800 shadow-xl">
-        <div className="pb-4 mb-6 border-b border-slate-800">
-          <h1 className="text-2xl font-black text-white">Create New Delivery Dispatch</h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Deduct bundle sets from inventory and record client delivery challan.
-          </p>
+      {/* Error banner */}
+      {formError && (
+        <div className="nd-error-banner">
+          <AlertCircle size={16} />
+          <span>{formError}</span>
         </div>
+      )}
 
-        <form onSubmit={handleSubmit} className="space-y-6 text-xs">
-          {/* Client & Payment Terms Section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-950 rounded-xl border border-slate-800">
-            <div>
-              <label className="block font-semibold text-slate-300 mb-1.5">
-                Select Client / Boutique *
-              </label>
+      <form onSubmit={handleSubmit} className="nd-form" noValidate>
+
+        {/* ── CLIENT + TERMS ── */}
+        <div className="card nd-section">
+          <h2 className="nd-section-title">Client &amp; Payment Terms</h2>
+          <div className="nd-grid-3">
+            <div className="form-group">
+              <label className="form-label">Client / Boutique *</label>
               <select
+                className="input"
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-xs focus:outline-none focus:border-indigo-500"
                 required
               >
-                <option value="">-- Choose Client --</option>
+                <option value="">— Choose Client —</option>
                 {clients.map((c) => (
                   <option key={c._id} value={c._id}>
                     {c.clientCode} — {c.name} ({c.shopName || c.city})
@@ -163,12 +147,12 @@ export default function NewDispatchPage() {
               </select>
             </div>
 
-            <div>
-              <label className="block font-semibold text-slate-300 mb-1.5">Payment Terms *</label>
+            <div className="form-group">
+              <label className="form-label">Payment Terms *</label>
               <select
+                className="input"
                 value={paymentType}
                 onChange={(e) => setPaymentType(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white text-xs focus:outline-none focus:border-indigo-500"
               >
                 <option value="Credit">Credit (Post-payment)</option>
                 <option value="Advance">Advance Paid</option>
@@ -177,163 +161,246 @@ export default function NewDispatchPage() {
               </select>
             </div>
 
-            {selectedClient && (
-              <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-                  Client Credit Standing
-                </span>
-                <div className="flex items-center justify-between mt-1">
-                  <span className="font-bold text-white">{selectedClient.creditScore}</span>
-                  <span className="font-mono text-rose-400 font-bold">
-                    Due: {formatCurrencyINR(selectedClient.currentOutstanding)}
-                  </span>
+            {selectedClient ? (
+              <div className="nd-client-card">
+                <span className="nd-client-card-label">Client Credit Standing</span>
+                <div className="nd-client-card-row">
+                  <span className="nd-client-score">{selectedClient.creditScore}</span>
+                  <span className="nd-client-due">{formatCurrencyINR(selectedClient.currentOutstanding)} due</span>
                 </div>
-                <span className="text-[10px] text-slate-500 block mt-0.5">
-                  Limit: {formatCurrencyINR(selectedClient.creditLimit)}
-                </span>
+                <span className="nd-client-limit">Limit: {formatCurrencyINR(selectedClient.creditLimit)}</span>
               </div>
+            ) : (
+              <div /> /* spacer */
             )}
           </div>
+        </div>
 
-          {/* Product Items Table */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-                Dispatch Line Items (Sets)
-              </h3>
-              <button
-                type="button"
-                onClick={addItemRow}
-                className="px-3 py-1 text-xs font-bold text-indigo-400 hover:text-white bg-indigo-950/60 hover:bg-indigo-600 rounded-lg border border-indigo-800/40 transition-all"
-              >
-                + Add Another Style
-              </button>
-            </div>
+        {/* ── LINE ITEMS ── */}
+        <div className="card nd-section">
+          <div className="nd-items-header">
+            <h2 className="nd-section-title">Dispatch Line Items</h2>
+            <button type="button" onClick={addItemRow} className="btn btn-ghost" style={{ fontSize: '0.75rem' }}>
+              <Plus size={13} /> Add Style
+            </button>
+          </div>
 
-            <div className="space-y-3">
-              {items.map((row, idx) => {
-                const availStock = stockMap[row.productId] ?? 0;
-                const lineTotal = (row.quantitySets || 0) * (row.pricePerSet || 0);
+          <div className="nd-items-list">
+            {items.map((row, idx) => {
+              const avail     = stockMap[row.productId] ?? 0;
+              const lineTotal = (row.quantitySets || 0) * (row.pricePerSet || 0);
+              const stockOk   = !row.productId || row.quantitySets <= avail;
 
-                return (
-                  <div
-                    key={idx}
-                    className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-3"
-                  >
-                    <div className="flex-1 w-full">
-                      <label className="block text-[10px] text-slate-500 mb-1">Product Style *</label>
-                      <select
-                        value={row.productId}
-                        onChange={(e) => handleProductChange(idx, e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white text-xs focus:outline-none"
-                        required
-                      >
-                        <option value="">-- Select Dress Style --</option>
-                        {products.map((p) => (
-                          <option key={p._id} value={p._id}>
-                            {p.productCode} — {p.name} ({p.pieceType})
-                          </option>
-                        ))}
-                      </select>
-                      {row.productId && (
-                        <span className="text-[10px] text-slate-500 mt-1 block">
-                          Stock available:{' '}
-                          <strong className={availStock < 10 ? 'text-amber-400' : 'text-emerald-400'}>
-                            {availStock} sets
-                          </strong>
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="w-28">
-                      <label className="block text-[10px] text-slate-500 mb-1">Sets *</label>
-                      <input
-                        type="number"
-                        min="1"
-                        max={availStock || 9999}
-                        value={row.quantitySets}
-                        onChange={(e) => handleQuantityChange(idx, parseInt(e.target.value) || 0)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono"
-                        required
-                      />
-                    </div>
-
-                    <div className="w-32">
-                      <label className="block text-[10px] text-slate-500 mb-1">Rate / Set (₹) *</label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={row.pricePerSet}
-                        onChange={(e) => handlePriceChange(idx, parseFloat(e.target.value) || 0)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-mono"
-                        required
-                      />
-                    </div>
-
-                    <div className="w-32 text-right">
-                      <label className="block text-[10px] text-slate-500 mb-1">Line Total</label>
-                      <div className="p-2 text-sm font-bold font-mono text-white">
-                        {formatCurrencyINR(lineTotal)}
-                      </div>
-                    </div>
-
-                    {items.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeItemRow(idx)}
-                        className="text-rose-400 hover:text-rose-300 p-2 text-sm mt-4 sm:mt-0"
-                        title="Remove row"
-                      >
-                        🗑️
-                      </button>
+              return (
+                <div key={idx} className={`nd-item-row ${!stockOk ? 'nd-item-row--warn' : ''}`}>
+                  {/* Product select */}
+                  <div className="nd-item-product">
+                    <label className="form-label">Product Style *</label>
+                    <select
+                      className={`input ${!stockOk ? 'error' : ''}`}
+                      value={row.productId}
+                      onChange={(e) => handleProductChange(idx, e.target.value)}
+                      required
+                    >
+                      <option value="">— Select Dress Style —</option>
+                      {products.map((p) => (
+                        <option key={p._id} value={p._id}>
+                          {p.productCode} — {p.name} ({p.pieceType})
+                        </option>
+                      ))}
+                    </select>
+                    {row.productId && (
+                      <span className={`nd-avail ${avail < 10 ? 'nd-avail--warn' : 'nd-avail--ok'}`}>
+                        Available: {avail} sets{avail < row.quantitySets ? ' ⚠ Insufficient' : ''}
+                      </span>
                     )}
                   </div>
-                );
-              })}
-            </div>
-          </div>
 
-          {/* Notes */}
-          <div>
-            <label className="block font-semibold text-slate-300 mb-1">
-              Dispatch Instructions / Transporter Notes
-            </label>
+                  {/* Sets */}
+                  <div className="nd-item-sets">
+                    <label className="form-label">Sets *</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max={avail || 9999}
+                      className={`input ${!stockOk ? 'error' : ''}`}
+                      style={{ fontFamily: 'ui-monospace, monospace' }}
+                      value={row.quantitySets}
+                      onChange={(e) => handleQtyChange(idx, parseInt(e.target.value) || 0)}
+                      required
+                    />
+                  </div>
+
+                  {/* Rate */}
+                  <div className="nd-item-rate">
+                    <label className="form-label">Rate / Set (₹) *</label>
+                    <input
+                      type="number"
+                      min="1"
+                      className="input"
+                      style={{ fontFamily: 'ui-monospace, monospace' }}
+                      value={row.pricePerSet}
+                      onChange={(e) => handlePriceChange(idx, parseFloat(e.target.value) || 0)}
+                      required
+                    />
+                  </div>
+
+                  {/* Line total */}
+                  <div className="nd-item-total">
+                    <span className="form-label">Line Total</span>
+                    <span className="nd-line-total">{formatCurrencyINR(lineTotal)}</span>
+                  </div>
+
+                  {/* Remove row */}
+                  {items.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeItemRow(idx)}
+                      className="nd-remove-btn"
+                      title="Remove row"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── NOTES ── */}
+        <div className="card nd-section">
+          <div className="form-group">
+            <label className="form-label">Dispatch Instructions / Transporter Notes</label>
             <textarea
               rows={2}
+              className="input"
+              style={{ resize: 'vertical', minHeight: '60px' }}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Sent via Indore-Bhopal Fast Parcel Service, Docket #7819"
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white resize-none"
+              placeholder="e.g. Sent via Indore-Bhopal Fast Parcel, Docket #7819"
             />
           </div>
+        </div>
 
-          {/* Grand Total Footer */}
-          <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
-            <div>
-              <span className="text-slate-400 block text-xs">Total Invoiced Amount</span>
-              <span className="text-2xl font-black font-mono text-indigo-400">
-                {formatCurrencyINR(grandTotal)}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Link
-                href="/warehouse/dispatches"
-                className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white"
-              >
-                Cancel
-              </Link>
-              <button
-                type="submit"
-                disabled={createDispatchMutation.isPending || grandTotal <= 0}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-950 rounded-xl shadow-lg shadow-indigo-600/30 transition-all"
-              >
-                {createDispatchMutation.isPending ? 'Generating Dispatch...' : 'Confirm & Dispatch'}
-              </button>
-            </div>
+        {/* ── GRAND TOTAL + SUBMIT ── */}
+        <div className="nd-footer-bar">
+          <div className="nd-grand">
+            <span className="nd-grand-label">Total Invoiced Amount</span>
+            <span className="nd-grand-value">{formatCurrencyINR(grandTotal)}</span>
           </div>
-        </form>
-      </div>
+          <div className="nd-footer-actions">
+            <Link href="/warehouse/dispatches" className="btn btn-ghost">Cancel</Link>
+            <button
+              type="submit"
+              disabled={createDispatchMutation.isPending || grandTotal <= 0}
+              className="btn btn-primary"
+            >
+              {createDispatchMutation.isPending ? 'Generating…' : 'Confirm & Dispatch'}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {/* ── SCOPED STYLES ── */}
+      <style jsx>{`
+        .nd-page { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+
+        /* Breadcrumb */
+        .nd-breadcrumb { display: flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; }
+        .nd-bc-link { color: var(--clr-text-muted); text-decoration: none; }
+        .nd-bc-link:hover { color: var(--clr-text-primary); }
+        .nd-bc-sep { color: var(--clr-text-muted); }
+        .nd-bc-current { color: var(--clr-text-primary); font-weight: 600; }
+
+        /* Header */
+        .nd-page-header { }
+        .nd-title    { font-size: 1.5rem; font-weight: 800; color: var(--clr-text-primary); letter-spacing: -0.02em; }
+        .nd-subtitle { font-size: 0.8125rem; color: var(--clr-text-secondary); margin-top: 2px; }
+
+        /* Error */
+        .nd-error-banner {
+          display: flex; align-items: center; gap: 0.5rem;
+          padding: 0.75rem 1rem; background: rgba(220,38,38,0.08);
+          border: 1px solid rgba(220,38,38,0.25); border-radius: 10px;
+          color: var(--clr-danger); font-size: 0.8125rem; font-weight: 500;
+        }
+
+        /* Form */
+        .nd-form { display: flex; flex-direction: column; gap: 1rem; }
+        .nd-section { padding: 1.5rem; }
+        .nd-section-title { font-size: 0.875rem; font-weight: 700; color: var(--clr-text-primary); margin-bottom: 1rem; }
+
+        /* Client / terms grid */
+        .nd-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+        /* Client card */
+        .nd-client-card {
+          background: var(--clr-bg-elevated); border: 1px solid var(--clr-border);
+          border-radius: 10px; padding: 0.75rem 1rem;
+          display: flex; flex-direction: column; gap: 4px;
+        }
+        .nd-client-card-label { font-size: 0.625rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--clr-text-muted); }
+        .nd-client-card-row { display: flex; align-items: center; justify-content: space-between; }
+        .nd-client-score { font-size: 0.875rem; font-weight: 700; color: var(--clr-text-primary); }
+        .nd-client-due   { font-family: ui-monospace, monospace; font-weight: 700; color: var(--clr-danger); font-size: 0.875rem; }
+        .nd-client-limit { font-size: 0.6875rem; color: var(--clr-text-muted); }
+
+        /* Line items */
+        .nd-items-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.875rem; }
+        .nd-items-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+        .nd-item-row {
+          display: flex; align-items: flex-end; gap: 0.75rem; flex-wrap: wrap;
+          padding: 1rem; background: var(--clr-bg-elevated);
+          border: 1px solid var(--clr-border); border-radius: 12px;
+          transition: border-color 150ms;
+        }
+        .nd-item-row--warn { border-color: rgba(220,38,38,0.4); background: rgba(220,38,38,0.03); }
+
+        .nd-item-product { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+        .nd-item-sets    { width: 90px; display: flex; flex-direction: column; gap: 4px; }
+        .nd-item-rate    { width: 120px; display: flex; flex-direction: column; gap: 4px; }
+        .nd-item-total   { width: 110px; display: flex; flex-direction: column; gap: 4px; }
+        .nd-line-total   { font-family: ui-monospace, monospace; font-weight: 700; font-size: 1rem; color: var(--clr-text-primary); padding: 0.5rem 0; }
+
+        /* Stock availability */
+        .nd-avail { font-size: 0.6875rem; margin-top: 2px; }
+        .nd-avail--ok   { color: var(--clr-success); }
+        .nd-avail--warn { color: var(--clr-warning); }
+
+        /* Remove btn */
+        .nd-remove-btn {
+          background: none; border: none; cursor: pointer;
+          color: var(--clr-danger); opacity: 0.6; padding: 4px;
+          border-radius: 6px; transition: all 150ms; align-self: flex-end;
+          margin-bottom: 2px;
+        }
+        .nd-remove-btn:hover { opacity: 1; background: rgba(220,38,38,0.1); }
+
+        /* Footer bar */
+        .nd-footer-bar {
+          display: flex; align-items: center; justify-content: space-between;
+          padding: 1rem 1.5rem; background: var(--clr-bg-card);
+          border: 1px solid var(--clr-border); border-radius: 14px;
+          box-shadow: var(--shadow-card); flex-wrap: wrap; gap: 1rem;
+        }
+        .nd-grand { display: flex; flex-direction: column; gap: 2px; }
+        .nd-grand-label { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--clr-text-muted); }
+        .nd-grand-value { font-size: 1.75rem; font-weight: 800; font-family: ui-monospace, monospace; color: var(--clr-accent); }
+        .nd-footer-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+        @media (max-width: 768px) {
+          .nd-grid-3 { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) {
+          .nd-grid-3 { grid-template-columns: 1fr; }
+          .nd-item-sets, .nd-item-rate, .nd-item-total { width: 100%; }
+          .nd-footer-bar { flex-direction: column; align-items: flex-start; }
+          .nd-footer-actions { width: 100%; }
+          .nd-footer-actions .btn { flex: 1; justify-content: center; }
+        }
+      `}</style>
     </div>
   );
 }

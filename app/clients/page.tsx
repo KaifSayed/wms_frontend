@@ -2,338 +2,291 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Search, Plus, X, Users, TrendingUp, AlertCircle } from 'lucide-react';
 import { useGetClients, Client, useCreateClient } from '../../hooks/useClients';
 import { formatCurrencyINR } from '../../utils/formatters';
-import TopNav from '../../components/shared/TopNav';
+
+const SCORE_BADGE: Record<string, string> = {
+  Excellent: 'badge-success',
+  Good:      'badge-info',
+  Fair:      'badge-warning',
+  Average:   'badge-warning',
+  Poor:      'badge-danger',
+  Blocked:   'badge-danger',
+};
+
+const UTIL_COLOR = (pct: number) =>
+  pct > 80 ? 'var(--clr-danger)' : pct > 50 ? 'var(--clr-warning)' : 'var(--clr-success)';
+
+const EMPTY_CLIENT = {
+  name: '', nameHi: '', shopName: '', phone: '', whatsapp: '',
+  address: '', city: '', creditLimit: 150000, creditPeriod: 30, notes: '',
+};
 
 export default function ClientsDirectoryPage() {
-  const [search, setSearch] = useState('');
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
-  const [newClient, setNewClient] = useState({
-    name: '',
-    nameHi: '',
-    shopName: '',
-    phone: '',
-    whatsapp: '',
-    address: '',
-    city: '',
-    creditLimit: 150000,
-    creditPeriod: 30,
-    notes: '',
-  });
+  const [search, setSearch]               = useState('');
+  const [isAddOpen, setIsAddOpen]         = useState(false);
+  const [form, setForm]                   = useState(EMPTY_CLIENT);
 
   const { data: clients = [], isLoading } = useGetClients(search || undefined);
-  const createClientMutation = useCreateClient();
+  const createMutation                    = useCreateClient();
 
-  // Aggregate metrics
-  const totalReceivables = clients.reduce((acc, c) => acc + (c.currentOutstanding || 0), 0);
-  const totalPurchases = clients.reduce((acc, c) => acc + (c.totalPurchased || 0), 0);
+  /* Aggregate KPIs */
+  const totalOutstanding = clients.reduce((s, c) => s + (c.currentOutstanding || 0), 0);
+  const totalPurchased   = clients.reduce((s, c) => s + (c.totalPurchased || 0), 0);
 
-  const handleCreateClient = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    await createClientMutation.mutateAsync({
-      ...newClient,
-      creditLimit: Number(newClient.creditLimit),
-      creditPeriod: Number(newClient.creditPeriod),
+    await createMutation.mutateAsync({
+      ...form,
+      creditLimit:        Number(form.creditLimit),
+      creditPeriod:       Number(form.creditPeriod),
       currentOutstanding: 0,
-      totalPurchased: 0,
-      totalPaid: 0,
-      creditScore: 'Good',
-      isActive: true,
+      totalPurchased:     0,
+      totalPaid:          0,
+      creditScore:        'Good',
+      isActive:           true,
     });
-    setIsAddModalOpen(false);
-  };
-
-  const getScoreBadgeClass = (score: string) => {
-    switch (score) {
-      case 'Excellent':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-      case 'Good':
-        return 'bg-blue-500/10 text-blue-400 border-blue-500/20';
-      case 'Fair':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
-      case 'Poor':
-        return 'bg-orange-500/10 text-orange-400 border-orange-500/20';
-      case 'Blocked':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
-      default:
-        return 'bg-slate-800 text-slate-300';
-    }
+    setIsAddOpen(false);
+    setForm(EMPTY_CLIENT);
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <TopNav />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-white">Client & Boutique Directory</h1>
-            <p className="text-sm text-slate-400 mt-1">
-              Manage client credit limits, ongoing receivables, and individual payment track records.
-            </p>
+      {/* ── HEADER ── */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', paddingBottom: '1.5rem', borderBottom: '1px solid var(--clr-border)' }}>
+        <div>
+          <h1 style={{ fontSize: '1.875rem', fontWeight: 800, letterSpacing: '-0.025em', color: 'var(--clr-text-primary)', marginBottom: '4px' }}>
+            Client &amp; Boutique Directory
+          </h1>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--clr-text-secondary)' }}>
+            Manage client credit limits, outstanding receivables, and payment track records.
+          </p>
+        </div>
+        <button id="btn-add-client" className="btn btn-primary" onClick={() => setIsAddOpen(true)}>
+          <Plus size={14} /> Add New Client
+        </button>
+      </div>
+
+      {/* ── KPI CARDS ── */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem' }}>
+        <div className="kpi-card">
+          <Users size={18} style={{ color: 'var(--clr-accent)' }} />
+          <div style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-secondary)' }}>
+            Active Clients
           </div>
-
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition-all self-start sm:self-auto"
-          >
-            <span>👤</span> + Add New Client
-          </button>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--clr-text-primary)', fontFamily: 'monospace', lineHeight: 1.1 }}>
+            {isLoading ? '—' : clients.length}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)' }}>boutiques tracked</div>
         </div>
 
-        {/* Top Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div className="bg-slate-900/80 rounded-2xl p-5 border border-slate-800">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-              Total Active Clients
-            </span>
-            <span className="text-2xl font-black text-white font-mono">{clients.length} boutiques</span>
-            <span className="text-xs text-slate-400 block mt-1">across Indore, Bhopal, Surat</span>
+        <div className="kpi-card">
+          <AlertCircle size={18} style={{ color: 'var(--clr-warning)' }} />
+          <div style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-secondary)' }}>
+            Total Receivables
           </div>
-
-          <div className="bg-slate-900/80 rounded-2xl p-5 border border-slate-800">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-              Aggregate Outstanding Receivables
-            </span>
-            <span className="text-2xl font-black text-amber-400 font-mono">
-              {formatCurrencyINR(totalReceivables)}
-            </span>
-            <span className="text-xs text-slate-400 block mt-1">uncollected dues across all shops</span>
+          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--clr-warning)', fontFamily: 'monospace', lineHeight: 1.1 }}>
+            {isLoading ? '—' : formatCurrencyINR(totalOutstanding)}
           </div>
-
-          <div className="bg-slate-900/80 rounded-2xl p-5 border border-slate-800">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-              Cumulative Business Volume
-            </span>
-            <span className="text-2xl font-black text-emerald-400 font-mono">
-              {formatCurrencyINR(totalPurchases)}
-            </span>
-            <span className="text-xs text-slate-400 block mt-1">all-time orders placed</span>
-          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)' }}>uncollected across all clients</div>
         </div>
 
-        {/* Search Bar */}
-        <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+        <div className="kpi-card">
+          <TrendingUp size={18} style={{ color: 'var(--clr-success)' }} />
+          <div style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-secondary)' }}>
+            Cumulative Volume
+          </div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--clr-success)', fontFamily: 'monospace', lineHeight: 1.1 }}>
+            {isLoading ? '—' : formatCurrencyINR(totalPurchased)}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)' }}>all-time orders placed</div>
+        </div>
+      </div>
+
+      {/* ── SEARCH BAR ── */}
+      <div className="card" style={{ padding: '0.75rem 1rem' }}>
+        <div style={{ position: 'relative' }}>
+          <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--clr-text-muted)', pointerEvents: 'none' }} />
           <input
+            id="client-search"
             type="text"
-            placeholder="Search by client name, boutique/shop name, phone, or city..."
+            className="input"
+            placeholder="Search by name, boutique, phone, or city..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            style={{ paddingLeft: '2.25rem', paddingRight: search ? '2.25rem' : undefined }}
           />
+          {search && (
+            <button
+              onClick={() => setSearch('')}
+              style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--clr-text-muted)', display: 'flex', alignItems: 'center' }}
+            >
+              <X size={13} />
+            </button>
+          )}
         </div>
+      </div>
 
-        {/* Clients Grid */}
-        {isLoading ? (
-          <div className="py-20 text-center text-slate-500 text-sm">Loading client directory...</div>
-        ) : clients.length === 0 ? (
-          <div className="bg-slate-900/40 rounded-2xl p-12 text-center border border-slate-800">
-            <p className="text-slate-400 text-sm">No clients found.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {clients.map((c) => {
-              const utilPct =
-                c.creditLimit > 0
-                  ? Math.min(Math.round((c.currentOutstanding / c.creditLimit) * 100), 100)
-                  : 0;
+      {/* ── CLIENT GRID ── */}
+      {isLoading ? (
+        <div style={{ padding: '5rem 0', textAlign: 'center', color: 'var(--clr-text-muted)' }}>
+          Loading client directory...
+        </div>
+      ) : clients.length === 0 ? (
+        <div className="card" style={{ padding: '4rem', textAlign: 'center' }}>
+          <Users size={40} style={{ margin: '0 auto 1rem', color: 'var(--clr-text-muted)', opacity: 0.5 }} />
+          <p style={{ color: 'var(--clr-text-secondary)', fontSize: '0.875rem' }}>
+            {search ? `No clients match "${search}"` : 'No clients yet. Add your first boutique client above.'}
+          </p>
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem' }}>
+          {clients.map((c) => {
+            const utilPct = c.creditLimit > 0
+              ? Math.min(Math.round((c.currentOutstanding / c.creditLimit) * 100), 100)
+              : 0;
+            return (
+              <div key={c._id} className="card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {/* Code & Score */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span className="badge badge-accent" style={{ fontFamily: 'monospace' }}>{c.clientCode}</span>
+                  <span className={`badge ${SCORE_BADGE[c.creditScore] || 'badge-neutral'}`}>{c.creditScore}</span>
+                </div>
 
-              return (
-                <div
-                  key={c._id}
-                  className="bg-slate-900/80 rounded-2xl p-6 border border-slate-800 hover:border-indigo-500/40 transition-all shadow-lg flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Code & Credit Score badge */}
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-mono font-bold text-indigo-400 bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-800/40">
-                        {c.clientCode}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border ${getScoreBadgeClass(
-                          c.creditScore
-                        )}`}
-                      >
-                        {c.creditScore}
-                      </span>
-                    </div>
+                {/* Name & Shop */}
+                <div>
+                  <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--clr-text-primary)', marginBottom: '2px' }}>{c.name}</h3>
+                  {c.shopName && (
+                    <p style={{ fontSize: '0.8125rem', color: 'var(--clr-text-secondary)', marginBottom: '2px' }}>🏬 {c.shopName}</p>
+                  )}
+                  <p style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)' }}>
+                    📍 {c.city || 'India'} &nbsp;•&nbsp; 📞 {c.phone}
+                  </p>
+                </div>
 
-                    <h3 className="text-lg font-bold text-white">{c.name}</h3>
-                    {c.shopName && (
-                      <p className="text-xs font-semibold text-slate-300 mt-0.5">🏬 {c.shopName}</p>
-                    )}
-                    <p className="text-xs text-slate-400 mt-1">
-                      📍 {c.city || 'India'} • 📞 {c.phone}
-                    </p>
-
-                    {/* Credit Utilization Bar */}
-                    <div className="mt-4 p-3 bg-slate-950 rounded-xl border border-slate-800/80">
-                      <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="text-slate-400">Current Dues</span>
-                        <span className="font-mono font-bold text-amber-400">
-                          {formatCurrencyINR(c.currentOutstanding)}
-                        </span>
-                      </div>
-                      <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            utilPct > 80
-                              ? 'bg-rose-500'
-                              : utilPct > 50
-                              ? 'bg-amber-500'
-                              : 'bg-emerald-500'
-                          }`}
-                          style={{ width: `${utilPct}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-500 mt-1.5 font-mono">
-                        <span>Limit: {formatCurrencyINR(c.creditLimit)}</span>
-                        <span>{utilPct}% used</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400">
-                      Terms: <strong>{c.creditPeriod} days credit</strong>
+                {/* Credit Utilisation Bar */}
+                <div style={{ background: 'var(--clr-bg-elevated)', borderRadius: 'var(--radius-md)', padding: '0.75rem', border: '1px solid var(--clr-border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '6px' }}>
+                    <span style={{ color: 'var(--clr-text-secondary)' }}>Current Dues</span>
+                    <span style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--clr-warning)' }}>
+                      {formatCurrencyINR(c.currentOutstanding)}
                     </span>
-                    <Link
-                      href={`/clients/${c._id}`}
-                      className="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
-                    >
-                      Ledger & Profile →
-                    </Link>
+                  </div>
+                  <div style={{ background: 'var(--clr-border)', borderRadius: 99, height: 5, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', borderRadius: 99, background: UTIL_COLOR(utilPct), width: `${utilPct}%`, transition: 'width 0.4s ease' }} />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.6875rem', color: 'var(--clr-text-muted)', marginTop: '4px' }}>
+                    <span>Limit: {formatCurrencyINR(c.creditLimit)}</span>
+                    <span>{utilPct}% used</span>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
 
-        {/* Add Client Modal */}
-        {isAddModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                <h3 className="text-lg font-bold text-white">Add New Client / Boutique</h3>
-                <button
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="text-slate-400 hover:text-white p-1 rounded-lg"
-                >
-                  ✕
-                </button>
+                {/* Footer */}
+                <div style={{ paddingTop: '0.75rem', borderTop: '1px solid var(--clr-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)' }}>
+                    Terms: <strong style={{ color: 'var(--clr-text-secondary)' }}>{c.creditPeriod}d credit</strong>
+                  </span>
+                  <Link
+                    href={`/clients/${c._id}`}
+                    style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--clr-accent)', textDecoration: 'none' }}
+                    className="btn-link"
+                  >
+                    Ledger &amp; Profile →
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── ADD CLIENT MODAL ── */}
+      {isAddOpen && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem',
+          background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)',
+        }}>
+          <div className="card" style={{ width: '100%', maxWidth: '520px', padding: '1.5rem', maxHeight: '90vh', overflowY: 'auto' }}>
+            {/* Modal Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '1rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--clr-border)' }}>
+              <div>
+                <h2 style={{ fontWeight: 700, fontSize: '1.125rem', color: 'var(--clr-text-primary)' }}>Add New Client</h2>
+                <p style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)' }}>Register a new boutique or shop owner</p>
+              </div>
+              <button className="btn btn-ghost" style={{ padding: '0.375rem 0.5rem', borderRadius: 'var(--radius-sm)' }} onClick={() => { setIsAddOpen(false); setForm(EMPTY_CLIENT); }}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Client Name *</label>
+                  <input className="input" required placeholder="e.g. Ramesh Patel" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Boutique / Shop Name</label>
+                  <input className="input" placeholder="e.g. Patel Silk House" value={form.shopName} onChange={(e) => setForm({ ...form, shopName: e.target.value })} />
+                </div>
               </div>
 
-              <form onSubmit={handleCreateClient} className="mt-4 space-y-4 text-xs">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-semibold text-slate-300 mb-1">Client Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Ramesh Patel"
-                      value={newClient.name}
-                      onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-300 mb-1">Boutique / Shop Name</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Patel Silk House"
-                      value={newClient.shopName}
-                      onChange={(e) => setNewClient({ ...newClient, shopName: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white"
-                    />
-                  </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Phone *</label>
+                  <input className="input" required type="tel" placeholder="9876543210" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                 </div>
+                <div className="form-group">
+                  <label className="form-label">City *</label>
+                  <input className="input" required placeholder="Indore" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-semibold text-slate-300 mb-1">Phone Number *</label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="9876543210"
-                      value={newClient.phone}
-                      onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-300 mb-1">City *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Indore"
-                      value={newClient.city}
-                      onChange={(e) => setNewClient({ ...newClient, city: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white"
-                    />
-                  </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Credit Limit (₹) *</label>
+                  <input className="input" required type="number" min="0" style={{ fontFamily: 'monospace' }} value={form.creditLimit} onChange={(e) => setForm({ ...form, creditLimit: Number(e.target.value) })} />
                 </div>
+                <div className="form-group">
+                  <label className="form-label">Credit Period (Days) *</label>
+                  <input className="input" required type="number" min="0" style={{ fontFamily: 'monospace' }} value={form.creditPeriod} onChange={(e) => setForm({ ...form, creditPeriod: Number(e.target.value) })} />
+                </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-semibold text-slate-300 mb-1">Credit Limit (₹) *</label>
-                    <input
-                      type="number"
-                      required
-                      min="0"
-                      value={newClient.creditLimit}
-                      onChange={(e) => setNewClient({ ...newClient, creditLimit: Number(e.target.value) })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-300 mb-1">Credit Period (Days) *</label>
-                    <input
-                      type="number"
-                      required
-                      min="0"
-                      value={newClient.creditPeriod}
-                      onChange={(e) => setNewClient({ ...newClient, creditPeriod: Number(e.target.value) })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white font-mono"
-                    />
-                  </div>
-                </div>
+              <div className="form-group">
+                <label className="form-label">Shop Address</label>
+                <textarea className="input" rows={2} placeholder="Market street, shop number, landmark..." value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} style={{ resize: 'none' }} />
+              </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Shop Address</label>
-                  <textarea
-                    rows={2}
-                    value={newClient.address}
-                    onChange={(e) => setNewClient({ ...newClient, address: e.target.value })}
-                    placeholder="Market street, shop number, landmark..."
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white resize-none"
-                  />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="form-group">
+                  <label className="form-label">WhatsApp</label>
+                  <input className="input" type="tel" placeholder="9876543210" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} />
                 </div>
+                <div className="form-group">
+                  <label className="form-label">Hindi Name (Optional)</label>
+                  <input className="input" placeholder="हिंदी नाम" value={form.nameHi} onChange={(e) => setForm({ ...form, nameHi: e.target.value })} />
+                </div>
+              </div>
 
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => setIsAddModalOpen(false)}
-                    className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={createClientMutation.isPending}
-                    className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg transition-all"
-                  >
-                    {createClientMutation.isPending ? 'Saving...' : 'Add Client'}
-                  </button>
-                </div>
-              </form>
-            </div>
+              <div className="form-group">
+                <label className="form-label">Notes</label>
+                <textarea className="input" rows={2} placeholder="Any additional notes about this client..." value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} style={{ resize: 'none' }} />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--clr-border)' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => { setIsAddOpen(false); setForm(EMPTY_CLIENT); }}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? 'Saving...' : 'Add Client'}
+                </button>
+              </div>
+            </form>
           </div>
-        )}
-      </main>
+        </div>
+      )}
     </div>
   );
 }

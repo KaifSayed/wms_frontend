@@ -63,11 +63,18 @@
     "password": "Password",
     "currentPassword": "Current Password",
     "newPassword": "New Password",
+    "confirmNewPassword": "Confirm New Password",
     "welcomeBack": "Welcome Back",
     "loginSubtitle": "Sign in to your WMS account to continue",
     "invalidCredentials": "Invalid email or password",
     "changePassword": "Change Password",
-    "resetPassword": "Reset Password"
+    "resetPassword": "Reset Password",
+    "rememberMe": "Remember me",
+    "forgotPassword": "Forgot Password?",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "footerText": "© 2025 Khushi NX · Warehouse Management System",
+    "passwordMismatch": "New password and confirm password do not match"
   },
   "warehouse": {
     "title": "Warehouse",
@@ -269,8 +276,21 @@
     "personalInfo": "Personal Information",
     "fullName": "Full Name",
     "mobile": "Mobile Number",
+    "role": "Role",
+    "status": "Status",
+    "employeeId": "Employee ID",
+    "active": "Active",
+    "inactive": "Inactive",
+    "notProvided": "Not provided",
     "editProfile": "Edit Profile",
-    "changePassword": "Change Password"
+    "changePassword": "Change Password",
+    "saveChanges": "Save Changes",
+    "saving": "Saving...",
+    "updating": "Updating...",
+    "cancel": "Cancel",
+    "updatePassword": "Update Password",
+    "loadingProfile": "Loading profile...",
+    "failedToLoad": "Failed to load profile"
   },
   "admin": {
     "users": {

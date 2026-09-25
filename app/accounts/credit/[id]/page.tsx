@@ -3,26 +3,38 @@
 import React from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { useGetCreditRecord, useComputeEligibility } from '../../../../hooks/useCredit';
 import { formatCurrencyINR, formatDate } from '../../../../utils/formatters';
 import EligibilityScoreDisplay from '../../../../components/credit/EligibilityScoreDisplay';
 
+const STATUS_BADGE: Record<string, string> = {
+  Active:    'badge-info',
+  Closed:    'badge-success',
+  Overdue:   'badge-danger',
+  Defaulted: 'badge-danger',
+};
+
 export default function CreditDetailPage() {
   const params = useParams();
-  const id = params?.id as string;
+  const id     = params?.id as string;
 
-  const { data: record, isLoading } = useGetCreditRecord(id);
-  const { data: eligibility } = useComputeEligibility(record?.entityRef || '');
+  const { data: record,    isLoading } = useGetCreditRecord(id);
+  const { data: eligibility }          = useComputeEligibility(record?.entityRef || '');
 
   if (isLoading) {
-    return <div className="py-20 text-center text-slate-500">Loading credit record...</div>;
+    return (
+      <div style={{ padding: '5rem 0', textAlign: 'center', color: 'var(--clr-text-muted)' }}>
+        Loading credit record...
+      </div>
+    );
   }
 
   if (!record) {
     return (
-      <div className="py-20 text-center">
-        <h2 className="text-xl font-bold text-white">Record Not Found</h2>
-        <Link href="/accounts/credit" className="text-xs text-indigo-400 mt-2 inline-block">
+      <div style={{ padding: '5rem 0', textAlign: 'center' }}>
+        <h2 style={{ fontWeight: 700, color: 'var(--clr-text-primary)', marginBottom: '0.5rem' }}>Record Not Found</h2>
+        <Link href="/accounts/credit" style={{ fontSize: '0.875rem', color: 'var(--clr-accent)', textDecoration: 'none' }}>
           ← Back to Credit Records
         </Link>
       </div>
@@ -30,86 +42,70 @@ export default function CreditDetailPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/accounts/credit" className="hover:text-white">
-          Credit Records
+    <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+      {/* ── BREADCRUMB ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8125rem' }}>
+        <Link href="/accounts/credit" className="btn btn-ghost" style={{ padding: '0.25rem 0.5rem', fontSize: '0.8125rem' }}>
+          <ArrowLeft size={14} /> Credit Records
         </Link>
-        <span>/</span>
-        <span className="font-mono text-white">{record.creditCode}</span>
+        <span style={{ color: 'var(--clr-text-muted)' }}>/</span>
+        <span style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--clr-text-primary)' }}>{record.creditCode}</span>
       </div>
 
-      {/* Record Overview */}
-      <div className="bg-slate-900/80 rounded-2xl p-6 border border-slate-800 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-slate-800">
+      {/* ── RECORD OVERVIEW CARD ── */}
+      <div className="card" style={{ padding: '1.75rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', paddingBottom: '1.5rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--clr-border)' }}>
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-mono font-bold text-amber-400 bg-amber-950 px-2.5 py-0.5 rounded border border-amber-800">
-                {record.creditCode}
-              </span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                {record.creditType}
-              </span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
+              <span className="badge badge-warning" style={{ fontFamily: 'monospace' }}>{record.creditCode}</span>
+              <span className="badge badge-neutral">{record.creditType}</span>
             </div>
-            <h1 className="text-2xl font-black text-white">{record.entityName}</h1>
-            <p className="text-xs text-slate-400 mt-1">Entity Category: {record.entity}</p>
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--clr-text-primary)', letterSpacing: '-0.025em', marginBottom: '4px' }}>
+              {record.entityName}
+            </h1>
+            <p style={{ fontSize: '0.8125rem', color: 'var(--clr-text-secondary)' }}>Entity Category: {record.entity}</p>
           </div>
 
-          <div className="text-right">
-            <span
-              className={`text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
-                record.status === 'Active'
-                  ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-                  : record.status === 'Overdue'
-                  ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20 animate-pulse'
-                  : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-              }`}
-            >
-              Status: {record.status}
+          <div style={{ textAlign: 'right' }}>
+            <span className={`badge ${STATUS_BADGE[record.status] || 'badge-neutral'}`} style={{ fontSize: '0.75rem', padding: '4px 12px' }}>
+              {record.status}
             </span>
             {record.dueDate && (
-              <span className="text-[11px] text-slate-400 block mt-2 font-mono">
+              <div style={{ fontSize: '0.75rem', color: 'var(--clr-text-muted)', marginTop: '0.5rem', fontFamily: 'monospace' }}>
                 Due: {formatDate(record.dueDate)}
-              </span>
+              </div>
             )}
           </div>
         </div>
 
-        {/* Financials Strip */}
-        <div className="grid grid-cols-3 gap-4 py-6 border-b border-slate-800">
-          <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-            <span className="text-[10px] text-slate-500 uppercase block">Approved Ceiling</span>
-            <span className="text-xl font-bold font-mono text-white">
-              {formatCurrencyINR(record.amountOrValueApproved)}
-            </span>
-          </div>
-          <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-            <span className="text-[10px] text-slate-500 uppercase block">Total Settled / Repaid</span>
-            <span className="text-xl font-bold font-mono text-emerald-400">
-              {formatCurrencyINR(record.amountRepaid)}
-            </span>
-          </div>
-          <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-            <span className="text-[10px] text-slate-500 uppercase block">Active Balance Exposure</span>
-            <span className="text-xl font-bold font-mono text-amber-400">
-              {formatCurrencyINR(record.balance)}
-            </span>
-          </div>
+        {/* ── FINANCIALS STRIP ── */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
+          {[
+            { label: 'Approved Ceiling',        value: formatCurrencyINR(record.amountOrValueApproved), color: 'var(--clr-text-primary)' },
+            { label: 'Total Settled / Repaid',  value: formatCurrencyINR(record.amountRepaid),          color: 'var(--clr-success)' },
+            { label: 'Active Balance Exposure', value: formatCurrencyINR(record.balance),               color: 'var(--clr-warning)' },
+          ].map((m) => (
+            <div key={m.label} style={{ background: 'var(--clr-bg-elevated)', padding: '0.875rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--clr-border)' }}>
+              <div style={{ fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-secondary)', marginBottom: '4px' }}>{m.label}</div>
+              <div style={{ fontSize: '1.25rem', fontWeight: 800, fontFamily: 'monospace', color: m.color }}>{m.value}</div>
+            </div>
+          ))}
         </div>
 
         {record.notes && (
-          <div className="pt-4 text-xs text-slate-400">
+          <div style={{ marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid var(--clr-border)', fontSize: '0.875rem', color: 'var(--clr-text-secondary)' }}>
             <strong>Notes:</strong> {record.notes}
           </div>
         )}
       </div>
 
-      {/* Credit Eligibility Engine Evaluation */}
+      {/* ── ALGORITHMIC CREDIT EVALUATION ── */}
       {eligibility && (
-        <div>
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">
+        <div className="card" style={{ padding: '1.5rem' }}>
+          <h2 style={{ fontSize: '0.875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-secondary)', marginBottom: '1rem' }}>
             Algorithmic Credit Evaluation
-          </h3>
+          </h2>
           <EligibilityScoreDisplay eligibility={eligibility} />
         </div>
       )}

@@ -3,6 +3,7 @@
 import React from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft, ChevronRight, Loader2, FileQuestion, Layers, CheckCircle2 } from 'lucide-react';
 import { useGetProduct } from '../../../../hooks/useProducts';
 import { useGetStock } from '../../../../hooks/useWarehouseStock';
 import StockBadge from '../../../../components/warehouse/StockBadge';
@@ -21,153 +22,519 @@ export default function ProductDetailPage() {
   });
 
   if (isLoading) {
-    return <div className="py-20 text-center text-slate-500">Loading product details...</div>;
-  }
-
-  if (!product) {
     return (
-      <div className="py-20 text-center">
-        <h2 className="text-xl font-bold text-white">Product Not Found</h2>
-        <Link href="/warehouse/products" className="text-xs text-indigo-400 mt-2 inline-block">
-          ← Back to Catalogue
-        </Link>
+      <div className="pd-state-container">
+        <Loader2 size={28} className="pd-spinner" />
+        <p className="pd-state-text">Loading product details...</p>
+        <style jsx>{`
+          .pd-state-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 380px;
+            gap: 0.75rem;
+          }
+          .pd-spinner {
+            animation: pdSpin 1s linear infinite;
+            color: var(--clr-accent);
+          }
+          @keyframes pdSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          .pd-state-text {
+            font-size: 0.875rem;
+            color: var(--clr-text-muted);
+          }
+        `}</style>
       </div>
     );
   }
 
-  const currentStock = stockItem?.currentStock ?? 100;
+  if (!product) {
+    return (
+      <div className="pd-state-container">
+        <FileQuestion size={40} className="pd-notfound-icon" />
+        <h2 className="pd-notfound-title">Product Not Found</h2>
+        <p className="pd-state-text">The requested product could not be located in the warehouse catalogue.</p>
+        <Link href="/warehouse/products" className="btn btn-primary pd-back-btn">
+          <ArrowLeft size={14} />
+          Back to Catalogue
+        </Link>
+        <style jsx>{`
+          .pd-state-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 380px;
+            gap: 0.75rem;
+            text-align: center;
+          }
+          .pd-notfound-icon {
+            color: var(--clr-text-muted);
+            opacity: 0.6;
+          }
+          .pd-notfound-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--clr-text-primary);
+          }
+          .pd-state-text {
+            font-size: 0.875rem;
+            color: var(--clr-text-muted);
+            max-width: 320px;
+          }
+          .pd-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem 1.125rem;
+            font-size: 0.8125rem;
+            text-decoration: none;
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  const currentStock = stockItem?.currentStock ?? 0;
   const valuation = currentStock * product.wholesalePrice;
+  const markupPercent = product.retailPrice > product.wholesalePrice
+    ? Math.round(((product.retailPrice - product.wholesalePrice) / product.retailPrice) * 100)
+    : 0;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-slate-400">
-        <Link href="/warehouse/products" className="hover:text-white">
-          Catalogue
+    <div className="pd-page">
+      {/* ── Breadcrumb ── */}
+      <div className="pd-breadcrumb">
+        <Link href="/warehouse/products" className="pd-bc-link">
+          <ArrowLeft size={14} />
+          <span>Catalogue</span>
         </Link>
-        <span>/</span>
-        <span className="text-white font-mono">{product.productCode}</span>
+        <ChevronRight size={13} className="pd-bc-sep" />
+        <span className="pd-bc-code">{product.productCode}</span>
       </div>
 
-      {/* Main Product Header Card */}
-      <div className="bg-slate-900/80 rounded-2xl p-6 border border-slate-800 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-slate-800">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-mono font-bold text-indigo-400 bg-indigo-950 px-2.5 py-0.5 rounded border border-indigo-800">
-                {product.productCode}
-              </span>
-              <span className="text-xs font-medium text-slate-300 bg-slate-800 px-2.5 py-0.5 rounded">
-                {product.category}
-              </span>
-              <span className="text-xs font-medium text-purple-300 bg-purple-950 px-2.5 py-0.5 rounded border border-purple-800">
-                {product.pieceType}
-              </span>
+      {/* ── Main Product Card ── */}
+      <div className="pd-card">
+        {/* Header section */}
+        <div className="pd-header">
+          <div className="pd-title-group">
+            <div className="pd-badges">
+              <span className="pd-code-badge">{product.productCode}</span>
+              <span className="pd-cat-badge">{product.category}</span>
+              <span className="pd-type-badge">{product.pieceType}</span>
             </div>
-            <h1 className="text-2xl font-black text-white">{product.name}</h1>
-            {product.nameHi && <p className="text-sm text-slate-400 mt-1">{product.nameHi}</p>}
+            <h1 className="pd-name">{product.name}</h1>
+            {product.nameHi && <p className="pd-name-hi">{product.nameHi}</p>}
           </div>
 
-          <div className="text-right">
+          <div className="pd-stock-summary">
             <StockBadge currentStock={currentStock} />
-            <span className="text-[11px] text-slate-400 block mt-1 font-mono">
-              Valuation: {formatCurrencyINR(valuation)}
+            <span className="pd-valuation">
+              Valuation: <strong>{formatCurrencyINR(valuation)}</strong>
             </span>
           </div>
         </div>
 
-        {/* Pricing & Specification Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-6 border-b border-slate-800">
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-              Wholesale Rate
-            </span>
-            <span className="text-xl font-bold text-white font-mono">
+        {/* ── Pricing & Metric Grid ── */}
+        <div className="pd-metrics-grid">
+          <div className="pd-metric-tile">
+            <span className="pd-tile-label">Wholesale Rate</span>
+            <span className="pd-tile-val pd-tile-val--primary font-mono">
               {formatCurrencyINR(product.wholesalePrice)}
             </span>
-            <span className="text-[10px] text-slate-500 block">per finished set</span>
+            <span className="pd-tile-sub">per finished set</span>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-              Retail MRP
-            </span>
-            <span className="text-xl font-bold text-slate-200 font-mono">
-              {formatCurrencyINR(product.retailPrice)}
-            </span>
-            <span className="text-[10px] text-emerald-400 font-semibold block">
-              +
-              {Math.round(
-                ((product.retailPrice - product.wholesalePrice) / product.retailPrice) * 100
+          <div className="pd-metric-tile">
+            <span className="pd-tile-label">Retail MRP</span>
+            <div className="pd-mrp-row">
+              <span className="pd-tile-val font-mono">
+                {formatCurrencyINR(product.retailPrice)}
+              </span>
+              {markupPercent > 0 && (
+                <span className="pd-markup-badge">+{markupPercent}% markup</span>
               )}
-              % markup
-            </span>
+            </div>
+            <span className="pd-tile-sub">suggested selling price</span>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-              Available Sets
+          <div className="pd-metric-tile">
+            <span className="pd-tile-label">Available Sets</span>
+            <span className="pd-tile-val pd-tile-val--stock font-mono">
+              {currentStock}
             </span>
-            <span className="text-xl font-bold text-indigo-400 font-mono">{currentStock}</span>
-            <span className="text-[10px] text-slate-500 block">in warehouse rack</span>
+            <span className="pd-tile-sub">in warehouse racks</span>
           </div>
 
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-              Pieces Per Set
-            </span>
-            <span className="text-xl font-bold text-purple-400 font-mono">
+          <div className="pd-metric-tile">
+            <span className="pd-tile-label">Pieces Per Set</span>
+            <span className="pd-tile-val pd-tile-val--pieces font-mono">
               {product.piecesPerSet} pcs
             </span>
-            <span className="text-[10px] text-slate-500 block">in each bundle</span>
+            <span className="pd-tile-sub">in each bundle</span>
           </div>
         </div>
 
-        {/* Description & Piece Details */}
-        <div className="pt-6 space-y-4">
-          <div>
-            <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-              Description
-            </h4>
-            <p className="text-sm text-slate-200 leading-relaxed">
-              {product.description || 'No description provided.'}
+        {/* ── Details & Composition ── */}
+        <div className="pd-details-section">
+          {/* Description */}
+          <div className="pd-section-block">
+            <h3 className="pd-section-heading">Description</h3>
+            <p className="pd-desc-text">
+              {product.description || 'No description provided for this product style.'}
             </p>
           </div>
 
+          {/* Set Composition Breakdown */}
           {product.pieceBreakdown && product.pieceBreakdown.length > 0 && (
-            <div>
-              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                Set Composition Breakdown
-              </h4>
-              <div className="flex flex-wrap gap-2">
+            <div className="pd-section-block">
+              <h3 className="pd-section-heading">Set Composition Breakdown</h3>
+              <div className="pd-breakdown-list">
                 {product.pieceBreakdown.map((item, idx) => (
-                  <span
-                    key={idx}
-                    className="px-3 py-1 bg-slate-950 text-slate-300 text-xs rounded-lg border border-slate-800 font-mono"
-                  >
-                    ✓ {item}
+                  <span key={idx} className="pd-piece-tag">
+                    <CheckCircle2 size={13} className="pd-check-icon" />
+                    <span>{item}</span>
                   </span>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-4 pt-2 text-xs">
-            <div className="p-3 bg-slate-950/60 rounded-lg">
-              <span className="text-slate-500 block">Color</span>
-              <strong className="text-white">{product.color || 'Standard'}</strong>
+          {/* Specification Cards */}
+          <div className="pd-specs-grid">
+            <div className="pd-spec-box">
+              <span className="pd-spec-label">Color</span>
+              <strong className="pd-spec-val">{product.color || 'Standard'}</strong>
             </div>
-            <div className="p-3 bg-slate-950/60 rounded-lg">
-              <span className="text-slate-500 block">Size Fit</span>
-              <strong className="text-white">{product.size || 'Free Size'}</strong>
+            <div className="pd-spec-box">
+              <span className="pd-spec-label">Size Fit</span>
+              <strong className="pd-spec-val">{product.size || 'Free Size'}</strong>
             </div>
-            <div className="p-3 bg-slate-950/60 rounded-lg">
-              <span className="text-slate-500 block">Collection Season</span>
-              <strong className="text-white">{product.season || 'All-season'}</strong>
+            <div className="pd-spec-box">
+              <span className="pd-spec-label">Collection Season</span>
+              <strong className="pd-spec-val">{product.season || 'All-season'}</strong>
             </div>
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        .pd-page {
+          max-width: 56rem;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: 1.25rem;
+          padding-bottom: 2.5rem;
+        }
+
+        /* ── Breadcrumb ── */
+        .pd-breadcrumb {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.8125rem;
+        }
+
+        :global(.pd-bc-link) {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          color: var(--clr-text-secondary);
+          text-decoration: none;
+          font-weight: 500;
+          transition: color 140ms ease;
+        }
+        :global(.pd-bc-link:hover) {
+          color: var(--clr-text-primary);
+        }
+
+        :global(.pd-bc-sep) {
+          color: var(--clr-text-muted);
+          opacity: 0.6;
+        }
+
+        .pd-bc-code {
+          font-family: monospace;
+          font-weight: 700;
+          color: var(--clr-text-primary);
+          background: var(--clr-bg-elevated);
+          border: 1px solid var(--clr-border);
+          padding: 2px 8px;
+          border-radius: 6px;
+        }
+
+        /* ── Card ── */
+        .pd-card {
+          background: var(--clr-bg-card);
+          border: 1px solid var(--clr-border);
+          border-radius: 16px;
+          box-shadow: var(--shadow-card);
+          overflow: hidden;
+        }
+
+        /* ── Header ── */
+        .pd-header {
+          padding: 1.5rem 1.75rem;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 1.25rem;
+          border-bottom: 1px solid var(--clr-border);
+        }
+
+        .pd-title-group {
+          display: flex;
+          flex-direction: column;
+          gap: 0.375rem;
+        }
+
+        .pd-badges {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+        }
+
+        .pd-code-badge {
+          font-family: monospace;
+          font-size: 0.75rem;
+          font-weight: 700;
+          color: var(--clr-accent);
+          background: var(--clr-accent-glow);
+          border: 1px solid var(--clr-accent);
+          padding: 2px 8px;
+          border-radius: 6px;
+        }
+
+        .pd-cat-badge {
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: var(--clr-text-secondary);
+          background: var(--clr-bg-elevated);
+          border: 1px solid var(--clr-border);
+          padding: 2px 8px;
+          border-radius: 6px;
+        }
+
+        .pd-type-badge {
+          font-size: 0.75rem;
+          font-weight: 700;
+          color: #8b5cf6;
+          background: rgba(139, 92, 246, 0.12);
+          border: 1px solid rgba(139, 92, 246, 0.25);
+          padding: 2px 8px;
+          border-radius: 6px;
+        }
+
+        .pd-name {
+          font-size: 1.5rem;
+          font-weight: 800;
+          color: var(--clr-text-primary);
+          line-height: 1.25;
+          margin-top: 0.25rem;
+        }
+
+        .pd-name-hi {
+          font-size: 0.875rem;
+          color: var(--clr-text-secondary);
+        }
+
+        .pd-stock-summary {
+          text-align: right;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 0.35rem;
+        }
+
+        .pd-valuation {
+          font-size: 0.75rem;
+          color: var(--clr-text-muted);
+          font-family: monospace;
+        }
+        .pd-valuation strong {
+          color: var(--clr-text-secondary);
+        }
+
+        /* ── Metrics Grid ── */
+        .pd-metrics-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 1rem;
+          padding: 1.5rem 1.75rem;
+          border-bottom: 1px solid var(--clr-border);
+          background: var(--clr-bg-base);
+        }
+
+        .pd-metric-tile {
+          background: var(--clr-bg-card);
+          border: 1px solid var(--clr-border);
+          border-radius: 12px;
+          padding: 1rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
+
+        .pd-tile-label {
+          font-size: 0.6875rem;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          font-weight: 700;
+          color: var(--clr-text-muted);
+        }
+
+        .pd-tile-val {
+          font-size: 1.25rem;
+          font-weight: 800;
+          color: var(--clr-text-primary);
+          line-height: 1.2;
+        }
+
+        .pd-tile-val--primary {
+          color: var(--clr-text-primary);
+        }
+
+        .pd-tile-val--stock {
+          color: var(--clr-accent);
+        }
+
+        .pd-tile-val--pieces {
+          color: #8b5cf6;
+        }
+
+        .pd-mrp-row {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+        }
+
+        .pd-markup-badge {
+          font-size: 0.625rem;
+          font-weight: 700;
+          color: var(--clr-success);
+          background: rgba(34, 197, 94, 0.12);
+          border-radius: 4px;
+          padding: 1px 5px;
+        }
+
+        .pd-tile-sub {
+          font-size: 0.6875rem;
+          color: var(--clr-text-muted);
+        }
+
+        /* ── Details Section ── */
+        .pd-details-section {
+          padding: 1.5rem 1.75rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+        }
+
+        .pd-section-block {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .pd-section-heading {
+          font-size: 0.75rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: var(--clr-text-muted);
+        }
+
+        .pd-desc-text {
+          font-size: 0.875rem;
+          color: var(--clr-text-secondary);
+          line-height: 1.6;
+        }
+
+        .pd-breakdown-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+
+        .pd-piece-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          background: var(--clr-bg-elevated);
+          border: 1px solid var(--clr-border);
+          border-radius: 8px;
+          padding: 0.375rem 0.75rem;
+          font-size: 0.75rem;
+          font-family: monospace;
+          color: var(--clr-text-primary);
+          font-weight: 600;
+        }
+
+        :global(.pd-check-icon) {
+          color: var(--clr-success);
+        }
+
+        /* ── Specs Grid ── */
+        .pd-specs-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1rem;
+          padding-top: 0.5rem;
+        }
+
+        .pd-spec-box {
+          background: var(--clr-bg-elevated);
+          border: 1px solid var(--clr-border);
+          border-radius: 10px;
+          padding: 0.75rem 1rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
+
+        .pd-spec-label {
+          font-size: 0.6875rem;
+          color: var(--clr-text-muted);
+        }
+
+        .pd-spec-val {
+          font-size: 0.8125rem;
+          font-weight: 700;
+          color: var(--clr-text-primary);
+        }
+
+        @media (max-width: 768px) {
+          .pd-metrics-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .pd-specs-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 500px) {
+          .pd-header {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+          .pd-stock-summary {
+            align-items: flex-start;
+            text-align: left;
+          }
+          .pd-metrics-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
     </div>
   );
 }

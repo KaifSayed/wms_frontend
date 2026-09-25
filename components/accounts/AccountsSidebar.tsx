@@ -1,3 +1,5 @@
+'use client';
+
 import SidebarBase from '../shared/SidebarBase';
 
 const ACCOUNTS_NAV = [

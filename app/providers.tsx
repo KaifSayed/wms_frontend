@@ -18,11 +18,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    // Restore theme preference
     const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
     if (savedTheme) {
       useUIStore.getState().setTheme(savedTheme);
     } else {
-      // Default to light as requested
       useUIStore.getState().setTheme('light');
     }
   }, []);

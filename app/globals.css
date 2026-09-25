@@ -222,12 +222,19 @@ body {
   font-weight: 600;
   letter-spacing: 0.04em;
 }
-.badge-success  { background: rgba(34, 197, 94, 0.12);  color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.25); }
-.badge-warning  { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
-.badge-danger   { background: rgba(239, 68, 68, 0.12);  color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); }
-.badge-info     { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
-.badge-neutral  { background: rgba(148, 163, 184, 0.1); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2); }
-.badge-accent   { background: rgba(99, 102, 241, 0.12); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.25); }
+.badge-success  { background: rgba(22, 163, 74, 0.1);   color: #15803d; border: 1px solid rgba(22, 163, 74, 0.25); }
+.badge-warning  { background: rgba(245, 158, 11, 0.12); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.25); }
+.badge-danger   { background: rgba(220, 38, 38, 0.1);   color: #b91c1c; border: 1px solid rgba(220, 38, 38, 0.25); }
+.badge-info     { background: rgba(37, 99, 235, 0.1);   color: #1d4ed8; border: 1px solid rgba(37, 99, 235, 0.25); }
+.badge-neutral  { background: rgba(100, 116, 139, 0.1); color: #475569; border: 1px solid rgba(100, 116, 139, 0.2); }
+.badge-accent   { background: rgba(79, 70, 229, 0.1);   color: #4338ca; border: 1px solid rgba(79, 70, 229, 0.25); }
+
+.dark .badge-success  { background: rgba(34, 197, 94, 0.12);  color: #4ade80; border-color: rgba(34, 197, 94, 0.25); }
+.dark .badge-warning  { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.25); }
+.dark .badge-danger   { background: rgba(239, 68, 68, 0.12);  color: #f87171; border-color: rgba(239, 68, 68, 0.25); }
+.dark .badge-info     { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border-color: rgba(59, 130, 246, 0.25); }
+.dark .badge-neutral  { background: rgba(148, 163, 184, 0.1); color: #94a3b8; border-color: rgba(148, 163, 184, 0.2); }
+.dark .badge-accent   { background: rgba(99, 102, 241, 0.12); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.25); }
 
 /* ============================================================
    KPI Card (Dashboard)
@@ -436,3 +443,24 @@ body {
 .amount-positive { color: var(--clr-success); }
 .amount-negative { color: var(--clr-danger); }
 .amount-neutral  { color: var(--clr-text-secondary); }
+
+/* ============================================================
+   Table Row Hover (design-system-aware)
+   ============================================================ */
+.table-row-hover { transition: background var(--transition-fast); }
+.table-row-hover:hover { background: var(--clr-bg-elevated); }
+
+/* ============================================================
+   Inline Link Button
+   ============================================================ */
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  text-decoration: none;
+  transition: opacity var(--transition-fast);
+}
+.btn-link:hover { opacity: 0.75; }
