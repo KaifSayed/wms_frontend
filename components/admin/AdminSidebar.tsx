@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useUIStore } from '../../store/useUIStore';
 import {
@@ -116,18 +117,33 @@ export default function AdminSidebar() {
         </button>
 
         {/* Logo */}
-        <div className="sidebar-logo">
-          <div
-            className="sidebar-logo-mark"
-            style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6)' }}
-          >
-            W
-          </div>
-          <div>
-            <div className="sidebar-logo-text">WMS Admin</div>
-            <div className="sidebar-logo-sub">WMS System</div>
-          </div>
-        </div>
+        <Link
+          href="/admin/warehouse"
+          className="sidebar-logo"
+          style={{
+            textDecoration: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '0rem 0rem',
+            minHeight: '74px',
+          }}
+        >
+          <Image
+            src="/khushi-nx-logo.png"
+            alt="Khushi NX"
+            width={180}
+            height={55}
+            priority
+            style={{
+              height: '42px',
+              width: 'auto',
+              maxWidth: '180px',
+              objectFit: 'contain',
+              filter: 'drop-shadow(0 2px 8px rgba(218, 165, 32, 0.25))',
+            }}
+          />
+        </Link>
 
         {/* Navigation */}
         <nav className="sidebar-nav">

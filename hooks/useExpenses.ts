@@ -15,6 +15,7 @@ export interface Expense {
   approvedAt?: string;
   paidBy?: { _id: string; name: string };
   paidAt?: string;
+  receiptImage?: string;
   notes?: string;
   createdAt: string;
 }
@@ -76,6 +77,36 @@ export const useMarkExpensePaid = () => {
   return useMutation({
     mutationFn: async (id: string) => {
       const { data } = await axiosInstance.put(`/expenses/${id}/mark-paid`);
+      return data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
+    },
+  });
+};
+
+export const useUpdateExpense = (id?: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: { id?: string; expenseData: Partial<Expense> } | Partial<Expense>) => {
+      const targetId = (payload as any).id || id;
+      const dataToSend = (payload as any).expenseData !== undefined ? (payload as any).expenseData : payload;
+      const { data } = await axiosInstance.put(`/expenses/${targetId}`, dataToSend);
+      return data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
+    },
+  });
+};
+
+export const useDeleteExpense = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data } = await axiosInstance.delete(`/expenses/${id}`);
       return data.data;
     },
     onSuccess: () => {

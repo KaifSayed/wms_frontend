@@ -67,16 +67,32 @@ export const useCreateClient = () => {
   });
 };
 
-export const useUpdateClient = (id: string) => {
+export const useUpdateClient = (id?: string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (clientData: Partial<Client>) => {
-      const { data } = await axiosInstance.put(`/clients/${id}`, clientData);
+    mutationFn: async (payload: { id?: string; clientData: Partial<Client> } | Partial<Client>) => {
+      const targetId = (payload as any).id || id;
+      const dataToSend = (payload as any).clientData !== undefined ? (payload as any).clientData : payload;
+      const { data } = await axiosInstance.put(`/clients/${targetId}`, dataToSend);
+      return data.data;
+    },
+    onSuccess: (_, variables) => {
+      const targetId = (variables as any)?.id || id;
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+      if (targetId) queryClient.invalidateQueries({ queryKey: ['client', targetId] });
+    },
+  });
+};
+
+export const useDeleteClient = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data } = await axiosInstance.delete(`/clients/${id}`);
       return data.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
-      queryClient.invalidateQueries({ queryKey: ['client', id] });
     },
   });
 };

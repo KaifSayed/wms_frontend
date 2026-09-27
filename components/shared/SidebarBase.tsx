@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
 import { useUIStore } from '../../store/useUIStore';
@@ -38,17 +39,21 @@ export default function SidebarBase({
 
       <aside className={`sidebar ${isMobileSidebarOpen ? 'open' : ''}`}>
       {/* Logo */}
-      <div className="sidebar-logo">
-        <div
-          className="sidebar-logo-mark"
-          style={{ background: logoGradient }}
-        >
-          {logoLetter}
-        </div>
-        <div>
-          <div className="sidebar-logo-text">{title}</div>
-          <div className="sidebar-logo-sub">{subtitle}</div>
-        </div>
+      <div className="sidebar-logo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem 1rem', minHeight: '74px' }}>
+        <Image
+          src="/khushi-nx-logo.png"
+          alt={title || 'Khushi NX'}
+          width={180}
+          height={55}
+          priority
+          style={{
+            height: '42px',
+            width: 'auto',
+            maxWidth: '180px',
+            objectFit: 'contain',
+            filter: 'drop-shadow(0 2px 8px rgba(218, 165, 32, 0.25))',
+          }}
+        />
       </div>
 
       {/* Navigation */}

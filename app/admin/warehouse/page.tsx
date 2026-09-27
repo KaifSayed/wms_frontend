@@ -39,9 +39,9 @@ interface ProductFormData {
   name: string;
   type: string; // '1pes' | '2pes' | '3pes' | custom like '4pes'
   customTypeNum: string;
-  pricePerSet: number;
+  pricePerSet: number | '';
   workshop: string;
-  quantity: number; // Sets
+  quantity: number | ''; // Sets
   color: string;
   description: string;
 }
@@ -50,9 +50,9 @@ const EMPTY_FORM: ProductFormData = {
   name: '',
   type: '3pes',
   customTypeNum: '',
-  pricePerSet: 0,
+  pricePerSet: '',
   workshop: 'Karkhana 1',
-  quantity: 0,
+  quantity: '',
   color: '',
   description: '',
 };
@@ -106,6 +106,11 @@ export default function WarehousePage() {
   const totalAvailableSets = useMemo(() => {
     return products.reduce((sum, p) => sum + (stockMap[p._id] ?? 0), 0);
   }, [products, stockMap]);
+
+  // Total dispatched sets across all stock records
+  const totalDispatchedSets = useMemo(() => {
+    return stockList.reduce((sum: number, s: any) => sum + (s.totalSetsDispatched ?? 0), 0);
+  }, [stockList]);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -185,9 +190,9 @@ export default function WarehousePage() {
       name: p.name,
       type: p.type || '3pes',
       customTypeNum: !isStandard ? (p.type || '').replace(/[^0-9]/g, '') : '',
-      pricePerSet: p.pricePerSet || p.wholesalePrice || 0,
+      pricePerSet: p.pricePerSet || p.wholesalePrice || '',
       workshop: p.workshop || 'Karkhana 1',
-      quantity: stockMap[p._id] ?? 0,
+      quantity: stockMap[p._id] !== undefined ? stockMap[p._id] : '',
       color: p.color || '',
       description: p.description || '',
     });
@@ -217,11 +222,11 @@ export default function WarehousePage() {
       const payload = {
         name: formData.name.trim(),
         type: finalType,
-        pricePerSet: Number(formData.pricePerSet),
-        wholesalePrice: Number(formData.pricePerSet),
+        pricePerSet: Number(formData.pricePerSet) || 0,
+        wholesalePrice: Number(formData.pricePerSet) || 0,
         workshop: formData.workshop,
-        quantity: Number(formData.quantity),
-        initialStock: Number(formData.quantity),
+        quantity: Number(formData.quantity) || 0,
+        initialStock: Number(formData.quantity) || 0,
         color: formData.color.trim(),
         description: formData.description.trim(),
       };
@@ -277,7 +282,16 @@ export default function WarehousePage() {
             <div className="available-kpi-number">
               {productsLoading || stockLoading ? '—' : totalAvailableSets}
             </div>
-            <div className="available-kpi-footer">Total Sets in Stock</div>
+            <div className="available-kpi-footer">Sets in Stock</div>
+          </div>
+
+          {/* DISPATCHED SETS BADGE */}
+          <div className="available-kpi-card dispatched-kpi-card" id="kpi-dispatched-sets">
+            <div className="available-kpi-header dispatched-kpi-header">Dispatched</div>
+            <div className="available-kpi-number">
+              {productsLoading || stockLoading ? '—' : totalDispatchedSets}
+            </div>
+            <div className="available-kpi-footer">Sets Sent Out</div>
           </div>
 
           {/* ADD PRODUCT BUTTON */}
@@ -715,10 +729,13 @@ export default function WarehousePage() {
                     min={0}
                     className="wh-modal-input price-input"
                     required
-                    placeholder="e.g. 1000"
-                    value={formData.pricePerSet || ''}
+                    placeholder="0"
+                    value={formData.pricePerSet === 0 ? '' : formData.pricePerSet}
                     onChange={(e) =>
-                      setFormData({ ...formData, pricePerSet: Number(e.target.value) })
+                      setFormData({
+                        ...formData,
+                        pricePerSet: e.target.value === '' ? '' : Number(e.target.value),
+                      })
                     }
                     disabled={modalMode === 'view'}
                   />
@@ -784,10 +801,13 @@ export default function WarehousePage() {
                     min={0}
                     className="wh-modal-input qty-input"
                     required
-                    placeholder="e.g. 20"
-                    value={formData.quantity || ''}
+                    placeholder="0"
+                    value={formData.quantity === 0 ? '' : formData.quantity}
                     onChange={(e) =>
-                      setFormData({ ...formData, quantity: Number(e.target.value) })
+                      setFormData({
+                        ...formData,
+                        quantity: e.target.value === '' ? '' : Number(e.target.value),
+                      })
                     }
                     disabled={modalMode === 'view'}
                   />
@@ -1002,18 +1022,32 @@ export default function WarehousePage() {
           flex-wrap: wrap;
         }
 
-        /* Available Sets KPI Card */
+        /* Available & Dispatched KPI Cards — twin badge pair */
         .available-kpi-card {
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          background: linear-gradient(135deg, rgba(184, 134, 11, 0.12), rgba(212, 175, 55, 0.05));
-          border: 1.5px solid rgba(184, 134, 11, 0.35);
+          background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(99, 102, 241, 0.04));
+          border: 1.5px solid rgba(79, 70, 229, 0.3);
           border-radius: 12px;
           padding: 0.5rem 1.25rem;
-          min-width: 140px;
-          box-shadow: 0 2px 8px rgba(184, 134, 11, 0.08);
+          min-width: 130px;
+          box-shadow: 0 2px 8px rgba(79, 70, 229, 0.06);
+          transition: transform 150ms ease, box-shadow 150ms ease;
+        }
+        .available-kpi-card:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 14px rgba(79, 70, 229, 0.12);
+        }
+
+        .dispatched-kpi-card {
+          background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.04));
+          border-color: rgba(245, 158, 11, 0.35);
+          box-shadow: 0 2px 8px rgba(245, 158, 11, 0.06);
+        }
+        .dispatched-kpi-card:hover {
+          box-shadow: 0 4px 14px rgba(245, 158, 11, 0.14);
         }
 
         .available-kpi-header {
@@ -1022,6 +1056,9 @@ export default function WarehousePage() {
           text-transform: uppercase;
           letter-spacing: 0.08em;
           color: var(--clr-accent);
+        }
+        .dispatched-kpi-header {
+          color: var(--clr-warning);
         }
 
         .available-kpi-number {

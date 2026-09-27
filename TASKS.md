@@ -135,14 +135,48 @@
 
 ---
 
+## Today's Sprint — Reference Images Alignment (Shops, Good-Return, Expenses, Clients, Reports + Warehouse Dispatched Card)
+
+- [ ] **Shared Component Infrastructure:**
+  - [ ] `components/shared/ModuleHeader.tsx` (Title, Subtitle, Dual Top-Right KPI Cards)
+  - [ ] `components/shared/ModuleControls.tsx` (Unified search box with left dropdown, Date/Sort selector, Action buttons)
+  - [ ] `components/shared/ModuleTable.tsx` (Standard table card, headers, hover rows, view pill)
+  - [ ] `components/shared/ModuleModal.tsx` (3-mode modal: Add/View/Edit, pinned header & footer, slim custom internal scrollbar)
+- [ ] **Warehouse Module (`app/admin/warehouse/page.tsx`):**
+  - [ ] Add missing "Dispatched" KPI card next to "Available" card (matching `Warehouse.png`)
+- [ ] **Shops Module (`app/admin/shops/page.tsx`):**
+  - [ ] Aligned with `Shops.png`: Top dual KPIs (Dispatched + In Inventory), Date filter dropdown (D/W/M/Y/C)
+  - [ ] Unified search box, multi-product order dispatch form, payment methods (Cash/Online), payment status (Fully Paid/Pending with auto-calculated pending amount)
+  - [ ] 3-mode modal (Add/View/Edit) with `[Delete] [Edit] [Close]` in View mode
+- [ ] **Good Return Module (`app/admin/goodsReturn/page.tsx`):**
+  - [ ] Backend route & hook (`hooks/useGoodsReturn.ts`) with inventory replenishment
+  - [ ] Aligned with `Good-return.png`: Top dual KPIs (Dispatched + In Inventory)
+  - [ ] Search, sort dropdown, table with Reason (`Damage`/`Leftovers`) & Stored in (`Retail`/`Inventory`)
+  - [ ] 3-mode modal with client selector, multi-product picker, quantity confirmation, reason & storage pills
+- [ ] **Expenses Module (`app/admin/expenses/page.tsx`):**
+  - [ ] Aligned with `Expenses.png`: Top KPIs, search, date filter, table (Rs, Reason/Kharchi, Tags, receipt, Edit)
+  - [ ] 3-mode modal with person/shop name, quick tags (`Fabric`, `Food`, `Travel`, `Parcel`), amount, receipt photo upload/camera simulation
+- [ ] **Clients Module (`app/admin/client/page.tsx`):**
+  - [ ] Aligned with `Clients.png`: Unified search box, table (Id, Name, Phone no with +91, Address, Aadhar badge, Edit)
+  - [ ] 3-mode modal with Aadhar upload indicator, edit/delete actions, and quick link to Client Ledger
+- [ ] **Reports Module (`app/admin/reports/page.tsx`) — Main Focus:**
+  - [ ] Aligned with `Report.png`: Top dual KPIs (Total Sales [3550] & Total Expense [460])
+  - [ ] Search & date range selector (Today, Week, Month, Year, Custom)
+  - [ ] Export buttons: CSV export (via `xlsx`) + Printable PDF report generator
+  - [ ] Business Graph: Sales vs Expense interactive SVG line chart over time
+  - [ ] Product Graph: Most sold Product horizontal ranking bar chart
+  - [ ] Detailed project data breakdowns: inventory valuation, sales breakdown, expense categories, receivables
+
+---
+
 ## Phase 2 (Reserved)
 
 - [ ] `/manager/*` workspace full implementation
 - [ ] Karigar module UI
 - [ ] Fabric/raw material UI
-- [ ] Goods Return UI (stub exists at `/admin/goodsReturn`)
 
 ---
 
 *Maintained by all agents and developers working on wms_frontend*
-*Last Modified: 2026-09-25*
+*Last Modified: 2026-09-27*
+

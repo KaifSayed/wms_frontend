@@ -90,26 +90,14 @@ export default function LoginPage() {
             <div className="login-logo-img-wrap">
               <Image
                 src="/khushi-nx-logo.png"
-                alt="Khushi NX Logo"
-                width={110}
-                height={110}
+                alt="Khushi NX"
+                width={260}
+                height={100}
                 className="login-logo-img"
                 priority
-                onError={(e) => {
-                  // Fallback: hide img and show monogram
-                  const target = e.target as HTMLImageElement;
-                  target.style.display = 'none';
-                  const fallback = target.nextElementSibling as HTMLElement;
-                  if (fallback) fallback.style.display = 'flex';
-                }}
               />
-              {/* Fallback monogram shown if logo fails */}
-              <div className="login-logo-fallback" style={{ display: 'none' }}>
-                <span>K</span>
-              </div>
             </div>
             <div className="login-logo-brand-text">
-              <span className="login-brand-name">Khushi NX</span>
               <span className="login-brand-sub">Warehouse Management System</span>
             </div>
           </div>
@@ -332,56 +320,39 @@ export default function LoginPage() {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 0.625rem;
+          gap: 0.35rem;
           margin-bottom: 1.75rem;
         }
 
         .login-logo-img-wrap {
           position: relative;
-          width: 100px;
-          height: 100px;
+          width: 240px;
+          max-width: 100%;
+          height: 80px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         .login-logo-img {
           width: 100%;
           height: 100%;
           object-fit: contain;
-          filter: drop-shadow(0 2px 12px rgba(218,165,32,0.3));
-        }
-
-        .login-logo-fallback {
-          width: 80px;
-          height: 80px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #b8860b, #daa520, #ffd700);
-          align-items: center;
-          justify-content: center;
-          font-size: 2.25rem;
-          font-weight: 900;
-          color: #fff;
-          box-shadow: 0 4px 16px rgba(218,165,32,0.4);
+          filter: drop-shadow(0 4px 14px rgba(218,165,32,0.32));
         }
 
         .login-logo-brand-text {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 2px;
           text-align: center;
         }
 
-        .login-brand-name {
-          font-size: 1.125rem;
-          font-weight: 800;
-          color: var(--clr-text-primary);
-          letter-spacing: -0.01em;
-        }
-
         .login-brand-sub {
-          font-size: 0.6875rem;
+          font-size: 0.75rem;
           font-weight: 600;
           text-transform: uppercase;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.12em;
           color: var(--clr-text-muted);
         }
 
@@ -633,8 +604,8 @@ export default function LoginPage() {
           }
 
           .login-logo-img-wrap {
-            width: 80px;
-            height: 80px;
+            width: 190px;
+            height: 65px;
           }
 
           .login-heading {

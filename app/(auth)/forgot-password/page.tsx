@@ -245,24 +245,14 @@ export default function ForgotPasswordPage() {
             <div className="forgot-logo-img-wrap">
               <Image
                 src="/khushi-nx-logo.png"
-                alt="Khushi NX Logo"
-                width={90}
+                alt="Khushi NX"
+                width={240}
                 height={90}
                 className="forgot-logo-img"
                 priority
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.style.display = 'none';
-                  const fallback = target.nextElementSibling as HTMLElement;
-                  if (fallback) fallback.style.display = 'flex';
-                }}
               />
-              <div className="forgot-logo-fallback" style={{ display: 'none' }}>
-                <span>K</span>
-              </div>
             </div>
             <div className="forgot-logo-brand-text">
-              <span className="forgot-brand-name">Khushi NX</span>
               <span className="forgot-brand-sub">Warehouse Management System</span>
             </div>
           </div>
@@ -688,54 +678,39 @@ export default function ForgotPasswordPage() {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.35rem;
           margin-bottom: 1.5rem;
         }
 
         .forgot-logo-img-wrap {
           position: relative;
-          width: 80px;
-          height: 80px;
+          width: 220px;
+          max-width: 100%;
+          height: 75px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         .forgot-logo-img {
           width: 100%;
           height: 100%;
           object-fit: contain;
-          filter: drop-shadow(0 2px 10px rgba(218, 165, 32, 0.3));
-        }
-
-        .forgot-logo-fallback {
-          width: 70px;
-          height: 70px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #b8860b, #daa520, #ffd700);
-          align-items: center;
-          justify-content: center;
-          font-size: 2rem;
-          font-weight: 900;
-          color: #fff;
+          filter: drop-shadow(0 4px 14px rgba(218, 165, 32, 0.32));
         }
 
         .forgot-logo-brand-text {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 2px;
           text-align: center;
         }
 
-        .forgot-brand-name {
-          font-size: 1.1rem;
-          font-weight: 800;
-          color: var(--clr-text-primary);
-        }
-
         .forgot-brand-sub {
-          font-size: 0.6875rem;
+          font-size: 0.75rem;
           font-weight: 600;
           text-transform: uppercase;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.12em;
           color: var(--clr-text-muted);
         }
 
