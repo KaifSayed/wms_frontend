@@ -1,11 +1,22 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Allow images from external domains if needed in future
+  poweredByHeader: false,
+  // Allow images from external domains via remotePatterns if needed in future
   images: {
-    domains: [],
+    remotePatterns: [],
   },
-  // Suppress React experimental features hydration warnings in dev
-  experimental: {},
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;
